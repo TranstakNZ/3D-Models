@@ -4,27 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>4000LT 8 Bin Trailer – 3D</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/ui.css?v=20261223">
 <style>
 /* VOICE: confident farm-machinery product page, plain-spoken.
    IDEA: a showroom turntable — the trailer fills the screen, controls sit like a dash panel.
    PICTURE: the live CAD model, forks, rams, drawbar and bogies working on their real pivots.
    COLOUR+TYPE: Transtak navy #0f1d68 panel, paddock or studio sweep, B11 rich blue machine; Poppins.
    LAYOUT: model full bleed; title top-left, views top-right, dash along the bottom; stacks on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#e9ecf2,#0d1330);--ink:light-dark(#0f1d68,#eef1ff);--soft:light-dark(#4b5383,#a9b0d6);--panel:#0f1d68;--acc:#2ec4d6}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ground, sky, lighting, shadow and the 3/4 start: shared/environment.js; fonts, buttons and poster: shared/ui.css */
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow:hidden}
-body:not(.ready) .views,body:not(.ready) .dash,body:not(.ready) #spots,body:not(.ready) .head,body:not(.ready) .load{display:none!important}
-#poster{position:fixed;inset:0;z-index:20;background:#fff;display:grid;place-items:center;cursor:pointer}
-#poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4% 3% 18%}
-#poster .pc{position:absolute;left:0;right:0;bottom:clamp(14px,5vh,40px);display:grid;justify-items:center;gap:8px;text-align:center;padding:0 16px}
-#poster h2{margin:0;font:600 clamp(18px,3vw,28px)/1.1 Poppins,sans-serif;color:#0f1d68}
-#go{font:600 16px Poppins,sans-serif;height:48px;padding:0 22px;border-radius:999px;border:0;background:#0f1d68;color:#fff;cursor:pointer;box-shadow:0 10px 24px -10px #0f1d6899}
-#go:focus-visible{outline:3px solid #2ec4d6;outline-offset:3px}
-body.ready #poster{display:none}
+body:not(.ready) .views,body:not(.ready) .dash,body:not(.ready) #spots,body:not(.ready) .head{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -33,13 +24,9 @@ body.ready #poster{display:none}
 .stage{position:fixed;inset:0;background:var(--bg)}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 .head{position:absolute;left:clamp(16px,3vw,36px);top:clamp(14px,2.5vw,30px);pointer-events:none}
-.head h1{margin:0;font-weight:600;font-size:clamp(24px,3.4vw,40px);line-height:1.05;letter-spacing:-.01em}
-.head p{margin:6px 0 0;color:var(--soft);font-size:14px}
+.head h1{margin:0}
+.head p{margin:6px 0 0}
 .views{position:absolute;right:clamp(12px,2.5vw,30px);top:clamp(14px,2.5vw,30px);display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
-.chip{font:500 14px Poppins,sans-serif;color:var(--ink);background:light-dark(#ffffffd0,#ffffff14);border:1px solid light-dark(#0f1d6826,#ffffff26);border-radius:999px;padding:0 14px;height:38px;cursor:pointer;backdrop-filter:blur(6px);white-space:nowrap}
-.chip:hover{border-color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--panel);color:#fff;border-color:var(--panel)}
-.load{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--soft);pointer-events:none;transition:opacity .5s}
 .flash{position:absolute;left:50%;top:clamp(70px,12vh,110px);transform:translateX(-50%);background:#0f1d68e6;color:#fff;font-size:14px;padding:8px 14px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none}
 .flash.show{opacity:1}
 .spot{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #fff;background:var(--panel);color:#fff;font:600 15px Poppins,sans-serif;cursor:pointer;box-shadow:0 0 0 0 #2ec4d6aa,0 6px 14px -4px #0f1d68cc;transition:opacity .25s,background .2s,transform .2s;animation:pulse 2.4s infinite}
@@ -55,14 +42,13 @@ body.ready #poster{display:none}
 .fnav span{flex:1;text-align:center}
 .fcard button:focus-visible{outline:3px solid var(--acc)}
 </style>
-<div id="poster" role="button" aria-label="Load the 3D model"><img src="poster.webp" alt="Transtak 4000LT 8 Bin Trailer" width="1600" height="1067"><div class="pc"><h2>4000LT 8 Bin Trailer</h2><button id="go">Tap to view in 3D</button></div></div>
+<div class="tt-poster" id="poster"><img src="poster.webp" alt="Transtak 4000LT 8 Bin Trailer"></div>
 <div class="stage">
   <canvas id="c" tabindex="0" aria-label="3D model of the 4000LT 8 bin trailer. Drag to rotate, scroll or pinch to zoom."></canvas>
   <div class="head"><h1>4000LT 8 Bin Trailer</h1><p>Drag to spin · scroll or pinch to zoom</p></div>
   <div class="views" role="group" aria-label="Camera views">
     <button class="chip" data-v="hero" aria-pressed="true">3/4</button><button class="chip" data-v="side">Side</button><button class="chip" data-v="rear">Rear</button><button class="chip" data-v="top">Top</button><button class="chip" id="featBtn" aria-pressed="true">Features</button><button class="chip" id="spin" aria-pressed="false">Turntable</button><button class="chip" id="sceneBtn" aria-pressed="false">Studio</button><button class="chip" id="resetBtn">Reset</button><button class="chip" id="fsBtn" hidden>Full screen</button>
   </div>
-  <div class="load" id="load">Loading model…</div>
   <div class="flash" id="flash" role="status"></div>
   <div id="spots" aria-label="Key features"></div>
   <div class="fcard" id="fcard" hidden><button class="fx" id="fclose" aria-label="Close feature">×</button><b id="ftitle"></b><p id="ftext"></p><div class="fnav"><button id="fprev" aria-label="Previous feature">‹</button><span id="fnum"></span><button id="fnext" aria-label="Next feature">›</button></div></div>
@@ -77,20 +63,16 @@ body.ready #poster{display:none}
 .pos button{font:500 14px Poppins,sans-serif;height:38px;padding:0 12px;border-radius:8px;border:0;background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
 .pos button[aria-pressed=true]{background:#fff;color:var(--panel)}
 .pos button:disabled{opacity:.45;cursor:default}
-.pos button:focus-visible,.tog:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.pos button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .read{display:flex;gap:14px;text-align:right;margin-left:auto}
 .read div{display:grid}
 .read b{font-size:18px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .read span{font-size:12px;opacity:.75;white-space:nowrap}
-.tog{font:500 14px Poppins,sans-serif;height:40px;padding:0 13px;border-radius:10px;border:1px solid #ffffff33;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;flex:none}
-.tog::before{content:"";width:10px;height:10px;border-radius:50%;background:#ffffff40}
-.tog[aria-pressed=true]{background:#ffffff14;border-color:var(--acc)}
-.tog[aria-pressed=true]::before{background:var(--acc)}
 @media(max-width:700px){.fcard{top:auto;bottom:calc(100% - 100vh + 250px);left:10px;right:10px;width:auto}.fcard p{font-size:14px}
   .dash{padding:8px 10px;gap:6px}.read{display:none}.r1{gap:6px}.grp{gap:6px}.gl{display:none}
   .pos button{height:36px;padding:0 9px;font-size:13px}
-  .r2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:6px}.r2::-webkit-scrollbar{display:none}.tog{height:36px;font-size:13px;padding:0 11px}
-  .head p{display:none}.views{top:56px;right:8px;left:8px;max-width:none;justify-content:flex-start;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.views::-webkit-scrollbar{display:none}.chip{height:34px;padding:0 11px;font-size:13px;flex:none}}
+  .r2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:6px}.r2::-webkit-scrollbar{display:none}
+  .head p{display:none}.views{top:56px;right:8px;left:8px;max-width:none;justify-content:flex-start;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.views::-webkit-scrollbar{display:none}}
 @media(max-height:520px){.read{display:none}.head{display:none}.views{top:8px}}
 </style>
 <div class="dash">
@@ -110,15 +92,17 @@ body.ready #poster{display:none}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-const QS=new URLSearchParams(location.search), goBtn=document.getElementById('go');
-if(!QS.has('autoload')) await new Promise(r=>document.getElementById('poster').addEventListener('click',r,{once:true}));
-goBtn.disabled=true; goBtn.textContent='Loading 3D…';
+import {createPoster} from '../../shared/ui.js?v=20261223';
+const QS=new URLSearchParams(location.search);
+// poster until the tap (or ?autoload), then the loading screen
+const ui=await new Promise(res=>createPoster(u=>res(u)));
 const A='three/addons/';
-const [THREE,{GLTFLoader},{OrbitControls},{RoomEnvironment},{MeshoptDecoder},{EffectComposer},{RenderPass},{GTAOPass},{OutputPass},{Sky}]=await Promise.all([
-  import('three'),import(A+'loaders/GLTFLoader.js'),import(A+'controls/OrbitControls.js'),import(A+'environments/RoomEnvironment.js'),import(A+'libs/meshopt_decoder.module.js'),
-  import(A+'postprocessing/EffectComposer.js'),import(A+'postprocessing/RenderPass.js'),import(A+'postprocessing/GTAOPass.js'),import(A+'postprocessing/OutputPass.js'),import(A+'objects/Sky.js')]);
-// phones and tablets get a light mode: baked soft shadow, no AO, pixel ratio 1.5. ?hq / ?lite force either.
-const LITE=QS.has('lite')||(!QS.has('hq')&&(matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<820));
+const [THREE,{GLTFLoader},{OrbitControls},{MeshoptDecoder},{EffectComposer},{RenderPass},{GTAOPass},{OutputPass},{createEnvironment}]=await Promise.all([
+  import('three'),import(A+'loaders/GLTFLoader.js'),import(A+'controls/OrbitControls.js'),import(A+'libs/meshopt_decoder.module.js'),
+  import(A+'postprocessing/EffectComposer.js'),import(A+'postprocessing/RenderPass.js'),import(A+'postprocessing/GTAOPass.js'),import(A+'postprocessing/OutputPass.js'),import('../../shared/environment.js?v=20261223')]).catch(e=>{ui.fail();throw e});
+// light mode everywhere, as the other Transtak viewers: baked soft shadow, no AO; pixel ratio 1.5 on phones. ?hq adds AO and real shadows.
+const LITE=!QS.has('hq');
+const PHONE=matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<820;
 {
 // ---- geometry from the CAD (metres; X toward the rear, Y up, Z across) ----
 const V2=(x,y)=>new THREE.Vector2(x,y);
@@ -160,9 +144,7 @@ function combined(s){ // s 0..100 along lowered → transport → raised
 
 const cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,LITE?1.5:2));
-R.toneMapping=THREE.NeutralToneMapping; R.toneMappingExposure=1.0;
-R.shadowMap.enabled=!LITE; R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.setPixelRatio(Math.min(devicePixelRatio,PHONE?1.5:2));
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(30,1,0.05,2500);
 const ctl=new OrbitControls(cam,cv);
@@ -170,62 +152,18 @@ ctl.enableDamping=true; ctl.addEventListener('change',()=>{dirty=true}); ctl.min
 const centre=new THREE.Vector3((XMIN+XMAX)/2,0.4,0); ctl.target.copy(centre);
 const K=(XMAX-XMIN)/5.6;
 
-const sunDir=new THREE.Vector3().setFromSphericalCoords(1,38*DEG,-35*DEG);
-const sun=new THREE.DirectionalLight(0xfff3e0,3.0); sun.castShadow=!LITE;
-sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-6*K,right:6*K,top:6*K,bottom:-6*K,near:2,far:40}); sun.shadow.bias=-0.0003; sun.shadow.normalBias=0.02;
-sun.target.position.set(centre.x,0,0); sun.position.copy(sunDir).multiplyScalar(16).add(sun.target.position); scene.add(sun,sun.target);
-const hemi=new THREE.HemisphereLight(0xcfe3ff,0x6f8a3a,0.55); scene.add(hemi);
-
-const pm=new THREE.PMREMGenerator(R);
-const studioEnv=pm.fromScene(new RoomEnvironment(),0.03).texture;
-const sky=new Sky(); sky.scale.setScalar(2000);
-const su=sky.material.uniforms; su.turbidity.value=2.2; su.rayleigh.value=1.1; su.mieCoefficient.value=0.004; su.mieDirectionalG.value=0.8; su.sunPosition.value.copy(sunDir);
-const envScene=new THREE.Scene(); const sky2=sky.clone(); sky2.material=sky.material; envScene.add(sky2);
-const g2=new THREE.Mesh(new THREE.CircleGeometry(900,32),new THREE.MeshBasicMaterial({color:0x5d7a2c})); g2.rotation.x=-Math.PI/2; g2.position.y=-1; envScene.add(g2);
-const skyEnv=pm.fromScene(envScene,0.02).texture;
-
-// paddock: mown grass, blades around the trailer, hills on the horizon
-const paddock=new THREE.Group(); scene.add(paddock); paddock.add(sky);
-function grassTex(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
-  x.fillStyle='#7d9a49';x.fillRect(0,0,512,512);
-  for(let i=0;i<9000;i++){const h=70+Math.random()*22,l=34+Math.random()*22;x.strokeStyle=`hsl(${h},${32+Math.random()*18}%,${l}%)`;x.lineWidth=1+Math.random()*1.5;const px=Math.random()*512,py=Math.random()*512;x.beginPath();x.moveTo(px,py);x.lineTo(px+(Math.random()-.5)*6,py-4-Math.random()*8);x.stroke()}
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(400,400);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-const turf=new THREE.Group(); turf.position.set(centre.x,GROUND,0); paddock.add(turf);
-const ground=new THREE.Mesh(new THREE.CircleGeometry(900,48),new THREE.MeshLambertMaterial({map:grassTex()}));
-ground.rotation.x=-Math.PI/2; ground.position.y=-0.01; ground.receiveShadow=true; turf.add(ground);
-{ // two hazy ridgelines
-  [[950,0x9db2c8,85,0],[640,0x87a294,38,2.1]].forEach(([r,col,hmax,ph])=>{
-    const seg=256,pos=[],idx=[];
-    for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2,h=hmax*(0.35+0.35*Math.sin(a*3+ph)+0.2*Math.sin(a*7.3+ph*2)+0.1*Math.sin(a*17+ph));
-      pos.push(Math.cos(a)*r,-5,Math.sin(a)*r, Math.cos(a)*r,Math.max(4,h),Math.sin(a)*r);
-      if(i<seg){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
-    paddock.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,fog:false})))});
-}
-const studio=new THREE.Group(); scene.add(studio);
-const floorMat=new THREE.MeshBasicMaterial({color:0xe9ecf2});
-const floor=new THREE.Mesh(new THREE.CircleGeometry(60,96),floorMat); floor.rotation.x=-Math.PI/2; floor.position.set(centre.x,GROUND-0.002,0); studio.add(floor);
-const shadowCatcher=new THREE.Mesh(new THREE.CircleGeometry(20,64),new THREE.ShadowMaterial({opacity:0.28})); shadowCatcher.rotation.x=-Math.PI/2; shadowCatcher.position.set(centre.x,GROUND,0); shadowCatcher.receiveShadow=true; studio.add(shadowCatcher);
-
-// baked soft contact shadow under the trailer (light mode, no shadow maps)
-function blobTex(){const c=document.createElement('canvas');c.width=512;c.height=192;const x=c.getContext('2d');x.filter='blur(18px)';x.fillStyle='rgba(0,0,0,0.55)';
-  x.beginPath();x.roundRect(40,40,432,112,40);x.fill();x.filter='blur(6px)';x.fillStyle='rgba(0,0,0,0.35)';
-  for(const [px,py,w,h] of [[255,34,60,30],[255,128,60,30]]){x.beginPath();x.ellipse(px,py+15,w/2,h/2,0,0,7);x.fill()}
-  const t=new THREE.CanvasTexture(c);return t}
-const blob=new THREE.Mesh(new THREE.PlaneGeometry(8.6,3.2),new THREE.MeshBasicMaterial({map:blobTex(),transparent:true,depthWrite:false,toneMapped:false}));
-blob.rotation.x=-Math.PI/2; blob.position.set(2.45,GROUND+0.003,0); blob.renderOrder=1; blob.visible=LITE; scene.add(blob);
-if(LITE) shadowCatcher.visible=false;
-
+// ground, sky, lighting, shadow and the 3/4 start: the shared environment
 let mode='paddock';
 const dark=()=>document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+const env=createEnvironment(THREE,{renderer:R,scene,camera:cam,controls:ctl,lite:LITE,dark,front:-1,mode,onChange:()=>{dirty=true}});
 function applyScene(){
-  const pad=mode==='paddock'; paddock.visible=pad; studio.visible=!pad;
-  if(pad){scene.background=null;scene.environment=skyEnv;scene.environmentIntensity=0.8;scene.fog=new THREE.Fog(0xcfe2f0,60,700);hemi.intensity=0.55;sun.intensity=3.0}
-  else{const c=new THREE.Color(dark()?0x0d1330:0xe9ecf2);scene.background=c;floorMat.color.copy(c);scene.environment=studioEnv;scene.environmentIntensity=0.9;scene.fog=null;hemi.intensity=0.35;sun.intensity=2.4}
-  const b=document.getElementById('sceneBtn'); b.textContent=pad?'Studio':'Paddock'; b.setAttribute('aria-pressed',false);
+  env.setMode(mode);
+  const b=document.getElementById('sceneBtn'); b.textContent=mode==='paddock'?'Studio':'Paddock'; b.setAttribute('aria-pressed',false);
 }
-applyScene(); new MutationObserver(applyScene).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+applyScene(); new MutationObserver(()=>{env.refresh();kick()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 document.getElementById('sceneBtn').addEventListener('click',()=>{mode=mode==='paddock'?'studio':'paddock';applyScene();kick()});
+// soft ground shadow (light mode) from the trailer as it stands, without the lamp glows and wheel blocks
+function bakeShadow(){if(N.rig){env.bakeShadow(N.rig.parent||N.rig,{hide:[...LAMPS.filter(L=>L.sprite).map(L=>L.sprite),...Object.values(blocks)]});kick()}}
 
 // ---- materials: the CAD's flat colours become studio finishes ----
 const MAT={
@@ -254,8 +192,10 @@ function onModel(g){
   for(const k of ['LF','LR','RF','RR']){const b=new THREE.Mesh(new THREE.BoxGeometry(0.5,1,0.42),timber);b.castShadow=b.receiveShadow=true;b.visible=false;scene.add(b);blocks[k]=b}
   attachFeats(); addLights();
   Promise.all([document.fonts.load('italic 700 120px Poppins'),LOGO.decode()]).catch(()=>{}).finally(addDecals);
-  document.getElementById('load').style.opacity=0; document.body.classList.add('ready'); kick();
+  document.body.classList.add('ready'); kick();
   applyToggles(); update(0);
+  env.fit(m,{groundY:GROUND,front:-1,visibleOnly:true}); bakeShadow();   // ground at the tyres, camera start scaled to the trailer
+  resize(); goView('hero',true); ui.ready();
 }
 
 // ---- TRANSTAK 4000LT decal on the outer face of each side beam, as on the trailer ----
@@ -343,7 +283,7 @@ function label(){
 const tg=(id,fn)=>document.getElementById(id).addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);fn(on);kick()});
 let binsOn=false, sidesOn=true;
 function applyToggles(){bins.forEach(b=>b.visible=binsOn);sides.forEach(o=>o.visible=sidesOn)}
-tg('binBtn',on=>{binsOn=on;applyToggles()});
+tg('binBtn',on=>{binsOn=on;applyToggles();bakeShadow()});
 tg('sideBtn',on=>{sidesOn=on;applyToggles()});
 tg('oscBtn',on=>{S.oscOn=on});
 tg('workBtn',on=>{S.work=on;if(on)flash('LED work lights on, lighting the bins behind')});
@@ -425,7 +365,8 @@ function goView(k,instant){
   curView=k;
   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));
   const fit=Math.max(1,(cam.aspect<1?1.6:1.6)/Math.min(1.6,cam.aspect))*(cam.view?cam.view.fullHeight/cam.view.height:1)**0.85;
-  const to=new THREE.Vector3(...VIEWS[k]).multiplyScalar(K*fit).add(centre), tgt=centre.clone();
+  const st=k==='hero'?env.cameraStart():null;   // 3/4: the same start as every Transtak viewer
+  const to=st?st.position:new THREE.Vector3(...VIEWS[k]).multiplyScalar(K*fit).add(centre), tgt=st?st.target:centre.clone();
   if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches){cam.position.copy(to);ctl.target.copy(tgt);fly=null;return}
   fly={from:cam.position.clone(),to,tf:ctl.target.clone(),tt:tgt,t:0};
 }
@@ -462,12 +403,12 @@ R.setAnimationLoop(now=>{
 });
 
 // ---- load the model ----
-const loadEl=document.getElementById('load');
 const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 (async()=>{const r=await fetch(ASSET);if(!r.ok)throw 0;const tot=+r.headers.get('content-length')||0;if(!r.body||!tot)return r.arrayBuffer();
-  const rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;goBtn.textContent=`Loading 3D… ${Math.min(99,Math.round(got/tot*100))}%`}
+  const rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;ui.progress(got/tot)}
   const out=new Uint8Array(got);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out.buffer})()
-.then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).then(onModel).catch(()=>{goBtn.disabled=false;goBtn.textContent='Could not load – tap to retry';document.getElementById('poster').addEventListener('click',()=>location.reload(),{once:true})});
+.then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).then(onModel).catch(e=>{console.error(e);ui.fail()});
+window.__v={env,cam,ctl,S:()=>S};
 label();
 }
 </script>
