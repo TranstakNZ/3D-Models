@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transtak 3500N 6 Bin Stacking Trailer – 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ecf2;--ink:#0f1d68;--soft:#4b5383;--panel:#0f1d68;--acc:#2ec4d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Poppins,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* poster: nothing heavy loads until the tap */
+#poster{position:fixed;inset:0;display:grid;place-items:center;background:#fff url(poster.webp) center/contain no-repeat;cursor:pointer;border:0;padding:0;width:100%}
+#poster span{position:absolute;left:50%;bottom:clamp(14px,6vh,48px);transform:translateX(-50%);background:var(--panel);color:#fff;font:600 16px Poppins,sans-serif;padding:12px 22px;border-radius:999px;box-shadow:0 10px 24px -10px #0f1d68aa;white-space:nowrap}
+#poster span::before{content:"";display:inline-block;width:0;height:0;border-left:11px solid var(--acc);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-right:10px;vertical-align:-1px}
+#poster:focus-visible span{outline:3px solid var(--acc);outline-offset:3px}
+#poster[hidden]{display:none}
+
+.stage{position:fixed;inset:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.head{position:absolute;left:12px;top:10px;pointer-events:none;max-width:60%}
+.head h1{margin:0;font-weight:600;font-size:clamp(17px,3vw,30px);line-height:1.1}
+.read{margin-top:4px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.read b{color:var(--ink);font-weight:600}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--soft);pointer-events:none;transition:opacity .4s}
+.load[hidden]{display:none}
+
+.spot{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;background:var(--panel);color:#fff;font:600 14px Poppins,sans-serif;cursor:pointer;box-shadow:0 4px 10px -3px #0f1d68cc;transition:opacity .25s}
+.spot[aria-pressed=true]{background:var(--acc);color:#06203a}
+.spot.behind{opacity:.4}
+.spot:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fcard{position:absolute;left:12px;top:clamp(56px,12vh,96px);width:min(330px,calc(100% - 24px));max-height:calc(100% - 230px);overflow:auto;background:var(--panel);color:#fefefe;border-radius:14px;padding:12px 14px 10px;box-shadow:0 14px 30px -14px #0f1d68aa;z-index:2}
+.fcard b{display:block;font-size:16px;font-weight:600;line-height:1.25;padding-right:34px;margin-bottom:4px}
+.fcard p{margin:0 0 8px;font-size:14px;line-height:1.45;opacity:.92}
+.fx{position:absolute;right:6px;top:6px;width:36px;height:36px;border:0;border-radius:50%;background:#ffffff18;color:#fff;font-size:20px;cursor:pointer}
+.fnav{display:flex;align-items:center;gap:10px;border-top:1px solid #ffffff22;padding-top:6px;font-size:13px}
+.fnav button{width:40px;height:36px;border:0;border-radius:10px;background:#ffffff18;color:#fff;font-size:20px;cursor:pointer}
+.fnav span{flex:1;text-align:center;opacity:.85}
+
+/* controls: fork positions + sliders in the navy panel, one scrolling row of single-purpose chips */
+.bar{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;gap:7px;background:linear-gradient(#0f1d6800,#0f1d6814 40%)}
+.panel{display:grid;gap:4px;background:var(--panel);color:#fff;border-radius:14px;padding:6px 8px;max-width:820px;width:100%;margin:0 auto}
+.row1{display:flex;align-items:center;gap:10px}
+.pre{display:flex;gap:2px;background:#ffffff14;border-radius:10px;padding:3px;flex:none}
+.pre button{font:600 14px Poppins,sans-serif;height:38px;padding:0 12px;border-radius:8px;border:0;background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
+.pre button[aria-pressed=true]{background:var(--acc);color:#06203a}
+.sl{flex:1;display:flex;align-items:center;gap:8px;font-size:12px;opacity:.9}
+.sl input{flex:1;width:100%;height:32px;margin:0;accent-color:var(--acc);cursor:pointer}
+.sl span{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:5.6em;text-align:right}
+.sl b{font-weight:500;min-width:2.6em}
+.row2{display:flex;gap:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:820px;width:100%;margin:0 auto;padding-bottom:1px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:500 13px Poppins,sans-serif;color:var(--ink);background:#ffffffe0;border:1px solid #0f1d6826;border-radius:999px;padding:0 13px;height:36px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--panel);color:#fff;border-color:var(--panel)}
+.chip.reset{background:#fff;border-color:var(--ink);font-weight:600}
+.chip:disabled,.pre button:disabled{opacity:.45;cursor:default}
+.sep{flex:none;width:1px;background:#0f1d6826;margin:6px 2px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{position:absolute;right:12px;top:12px;font-size:12px;color:var(--soft);text-align:right;max-width:40%;pointer-events:none}
+@media (max-width:620px){.sl span{display:none}.pre button{padding:0 9px;font-size:13px}.note{display:none}.row2{flex-direction:column;gap:0}}
+@media (max-height:420px){.read,.head{display:none}.fcard{top:44px;max-height:calc(100% - 180px)}.fcard p{font-size:13px}}
+@media (max-width:380px){.row1 .sl{display:none}.pre{flex:1}.pre button{flex:1}}
+</style>
+</head>
+<body>
+<button id="poster" aria-label="Tap to view the 3500N in 3D"><span>Tap to view in 3D</span></button>
+
+<div class="stage" id="stage" hidden>
+  <canvas id="c" tabindex="0" aria-label="3D model of the Transtak 3500N bin trailer. Drag to rotate, pinch or scroll to zoom."></canvas>
+  <div class="head"><h1>3500N Bin Trailer</h1><div class="read"><b id="hgt">–</b> fork height · <b id="ang">–</b></div></div>
+  <div class="note" id="note"></div>
+  <div class="load" id="load">Loading model…</div>
+  <div id="spots"></div>
+  <div class="fcard" id="fcard" hidden><button class="fx" id="fclose" aria-label="Close feature">×</button><b id="ftitle"></b><p id="ftext"></p><div class="fnav"><button id="fprev" aria-label="Previous feature">‹</button><span id="fnum"></span><button id="fnext" aria-label="Next feature">›</button></div></div>
+  <div class="bar">
+    <div class="panel">
+      <div class="row1">
+        <div class="pre" role="group" aria-label="Fork position"><button data-p="pick">Pick up</button><button data-p="travel" aria-pressed="true">Travel</button><button data-p="stack">Stack</button></div>
+        <label class="sl"><b>Lift</b><input id="lift" type="range" min="0" max="1000" step="1" value="300" aria-label="Lift"><span id="liftV"></span></label>
+      </div>
+      <div class="row2">
+        <label class="sl"><b>Tilt</b><input id="tilt" type="range" min="-150" max="150" step="1" value="0" aria-label="Tilt"><span id="tiltV"></span></label>
+        
+      </div>
+    </div>
+    <div class="chips" role="group" aria-label="Controls">
+      <button class="chip reset" id="resetBtn">Reset</button>
+      <span class="sep"></span>
+      <button class="chip" id="binBtn" aria-pressed="true">Bins</button>
+      
+      <button class="chip" id="workBtn" aria-pressed="false">Work lights</button>
+      <button class="chip" id="roadBtn" aria-pressed="false">Road lights</button>
+      <button class="chip" id="rideBtn" aria-pressed="false">Soft-Ride bump</button>
+      <span class="sep"></span>
+      <button class="chip" data-v="hero" aria-pressed="true">3/4</button>
+      <button class="chip" data-v="side">Side</button>
+      <button class="chip" data-v="rear">Rear</button>
+      <button class="chip" data-v="rams">Rams</button>
+      <button class="chip" id="featBtn" aria-pressed="true">Features</button>
+      <button class="chip" id="spin" aria-pressed="false">Turntable</button>
+      <button class="chip" id="sceneBtn" aria-pressed="false">Studio</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+{
+const Q=new URLSearchParams(location.search);
+const poster=document.getElementById('poster'), stage=document.getElementById('stage');
+let started=false;
+const start=()=>{if(started)return;started=true;poster.hidden=true;stage.hidden=false;boot().catch(e=>{console.error(e);document.getElementById('load').textContent='Could not load the 3D model'})};
+poster.addEventListener('click',start);
+if(Q.has('autoload')) start();
+
+async function boot(){
+const THREE=await import('three');
+const [{OrbitControls},{GLTFLoader},{RoomEnvironment},{MeshoptDecoder},{Sky}]=await Promise.all([
+  import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/environments/RoomEnvironment.js'),
+  import('three/addons/libs/meshopt_decoder.module.js'),import('three/addons/objects/Sky.js')]);
+// phones get the light mode (no ambient-occlusion pass, lower pixel ratio); ?hq or ?lite force either
+const phone=matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<820;
+const HQ=Q.has('hq')||(!Q.has('lite')&&!phone);
+let AO=null;
+if(HQ){const [{EffectComposer},{RenderPass},{GTAOPass},{OutputPass}]=await Promise.all([import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),import('three/addons/postprocessing/GTAOPass.js'),import('three/addons/postprocessing/OutputPass.js')]);AO={EffectComposer,RenderPass,GTAOPass,OutputPass}}
+
+// ---- linkage from the CAD (metres; X toward the rear, Y up, Z across; origin = front pivot tube) ----
+// The wheel frame rolls on the axle; the drawbar and the fork unit both hinge on the front pivot tube.
+// Lift ram: frame -> fork tower. Tilt ram: frame -> drawbar ear. The hitch is held at tractor height,
+// so the whole trailer pitches on its axle as the tilt ram moves.
+const C={key:'3500n',label:'3500N',nk:'3500NK',
+  A:[2.75,-0.025],G:-0.405,LB:[0.94,-0.146],LT:[0.9545,0.635],TB:[0.785,0.020],TR:[0.155,0.196],HP:[-0.9985,0.070],
+  liftStroke:0.406,topH:1.0,acc:{x:0.4796,y:0.2702,r:0.074,len:0.34},liftIn:0.090,tiltStroke:0.356,tiltIn:0.057,forkTop:[2.75,-0.095],
+  hull:{frame:[[0,-0.125],[0.935,-0.201],[2.753,-0.15],[3.574,-0.07],[3.711,-0.025],[3.714,0.035]],
+        forks:[[4.782,-0.134],[-0.084,0],[-0.079,-0.027],[-0.05,-0.118],[-0.005,-0.165],[2.057,-0.165],[4.681,-0.145],[4.684,-0.145]]},
+  wheelZ:0.823,xmin:-1.113,xmax:4.787,hitchY:0.070};
+const V2=(x,y)=>new THREE.Vector2(x,y);
+const rotv=(p,a)=>{const c=Math.cos(a),s=Math.sin(a);return V2(p.x*c-p.y*s,p.x*s+p.y*c)};
+const [A,LB,LT,TB,TR,HP,FT]=[C.A,C.LB,C.LT,C.TB,C.TR,C.HP,C.forkTop].map(p=>V2(...p)); const G=C.G;
+const L0l=LT.distanceTo(LB),L0t=TR.distanceTo(TB);
+const HULL={frame:C.hull.frame.map(p=>V2(...p)),forks:C.hull.forks.map(p=>V2(...p))};
+function hinge(f,m,L){const r=m.length(),d=f.length(),k=(r*r+d*d-L*L)/(2*r*d);if(k<-1||k>1)return null;
+  const t0=Math.atan2(m.y,m.x),tf=Math.atan2(f.y,f.x),ac=Math.acos(k);
+  const w=x=>Math.atan2(Math.sin(x),Math.cos(x));const a1=w(tf+ac-t0),a2=w(tf-ac-t0);return Math.abs(a1)<Math.abs(a2)?a1:a2}
+function framePitch(a,h){const f=b=>{const p0=rotv(V2(-A.x,-A.y),b);return A.y+h+p0.y+rotv(HP,b+a).y-C.hitchY};
+  let lo=-0.9,hi=0.9,flo=f(lo),fhi=f(hi);if(flo*fhi>0)return null;
+  for(let i=0;i<50;i++){const m=(lo+hi)/2,fm=f(m);if(flo*fm<=0){hi=m;fhi=fm}else{lo=m;flo=fm}}return (lo+hi)/2}
+const wFrame=(p,b,h)=>V2(A.x,A.y+h).add(rotv(V2(p.x-A.x,p.y-A.y),b));
+const wPiv=(p,ang,b,h)=>wFrame(rotv(p,ang),b,h);
+const lowest=(pts,f)=>Math.min(...pts.map(p=>f(p).y));
+function solve(le,te,h=0,ride=null){
+  const a=hinge(TB,TR,L0t-C.tiltIn+te); if(a===null) return null;
+  const b=framePitch(a,h); if(b===null) return null;
+  let g=hinge(LB,LT,L0l-C.liftIn+le); if(g===null) return null;
+  if(ride!==null) g=ride(g,b);
+  // forks resting on the ground: they can't go lower, the lift ram just stops closing
+  if(lowest(HULL.forks,p=>wPiv(p,g,b,h))<G){let lo=g,hi=g+0.5;for(let i=0;i<40;i++){const m=(lo+hi)/2;lowest(HULL.forks,p=>wPiv(p,m,b,h))<G?lo=m:hi=m}g=hi}
+  return {a,b,g,h,frameLow:lowest(HULL.frame,p=>wFrame(p,b,h)),height:wPiv(FT,g,b,h).y-G,angle:b+g+(C.G0||0)};
+}
+// the lift lever: oil bleeds past the tilt ram as the lift ram extends, so the forks rise roughly level to 1.0 m.
+// PATH holds lift and tilt ram extensions along that level rise; the Tilt slider adds to the tilt ram on top.
+let TILTMAX=0,PATH=[];
+{let lo=0,hi=C.tiltStroke;for(let i=0;i<40;i++){const m=(lo+hi)/2,s=solve(0,m);(s&&s.frameLow>=G+0.01)?lo=m:hi=m}TILTMAX=Math.floor(lo*1000)/1000}
+const level=le=>{let lo=0,hi=TILTMAX;for(let i=0;i<40;i++){const m=(lo+hi)/2;solve(le,m).angle>0.003?lo=m:hi=m}return lo};
+for(let le=0;le<=C.liftStroke+1e-9;le+=0.002){const te=level(le),h=solve(le,te).height,q=PATH[PATH.length-1];
+  if(q&&h>=C.topH){const k=(C.topH-q.h)/(h-q.h);PATH.push({le:q.le+(le-q.le)*k,te:q.te+(te-q.te)*k,h:C.topH});break}
+  if(!q||h>q.h+1e-6)PATH.push({le,te,h})}
+const H0=PATH[0].h,H1=PATH[PATH.length-1].h;
+const leverAt=h=>Math.min(1,Math.max(0,(h-H0)/(H1-H0)));
+function rams(u,toff){const h=H0+u*(H1-H0);let i=1;while(i<PATH.length-1&&PATH[i].h<h)i++;
+  const a=PATH[i-1],b=PATH[i],k=b.h>a.h?Math.min(1,Math.max(0,(h-a.h)/(b.h-a.h))):0;
+  return [a.le+(b.le-a.le)*k,Math.min(TILTMAX,Math.max(0,a.te+(b.te-a.te)*k+toff))]}
+const TRAVEL=leverAt(C.travelH||solve(C.liftIn,C.tiltIn).height);
+const PRESET={pick:[0,C.pickToff||0],travel:[TRAVEL,0],stack:[1,0]};
+// state: every control owns one field here and nothing else
+const S={u:TRAVEL,toff:0,goal:null,h:0,ride:false,rideT:0,work:false,road:false,clock:0,bins:true,sh:0,shDemo:false,shT:0,shGoal:null};
+
+// ---- renderer: no shadow maps; one baked soft shadow under the trailer; draws only when something changes ----
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:!HQ,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,HQ?2:1.5));
+R.toneMapping=THREE.NeutralToneMapping;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,1,0.05,2500);
+const ctl=new OrbitControls(cam,cv);
+ctl.enableDamping=true; ctl.minDistance=1.6; ctl.maxDistance=40; ctl.maxPolarAngle=Math.PI*0.495; ctl.autoRotateSpeed=1.1;
+const centre=new THREE.Vector3(1.75,0.15,0); ctl.target.copy(centre);
+let dirty=true; const kick=()=>{dirty=true};
+ctl.addEventListener('change',kick);
+
+const sunDir=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(38),THREE.MathUtils.degToRad(145));
+const sun=new THREE.DirectionalLight(0xfff3e0,2.6); sun.position.copy(sunDir).multiplyScalar(14).add(centre); sun.target.position.copy(centre); scene.add(sun,sun.target);
+const hemi=new THREE.HemisphereLight(0xcfe3ff,0x6f8a3a,0.6); scene.add(hemi);
+const pm=new THREE.PMREMGenerator(R);
+const studioEnv=pm.fromScene(new RoomEnvironment(),0.03).texture;
+const sky=new Sky(); sky.scale.setScalar(2000);
+const su=sky.material.uniforms; su.turbidity.value=2.2; su.rayleigh.value=1.1; su.mieCoefficient.value=0.004; su.mieDirectionalG.value=0.8; su.sunPosition.value.copy(sunDir);
+const envScene=new THREE.Scene(); const sky2=sky.clone(); sky2.material=sky.material; envScene.add(sky2);
+const g2=new THREE.Mesh(new THREE.CircleGeometry(900,32),new THREE.MeshBasicMaterial({color:0x5d7a2c})); g2.rotation.x=-Math.PI/2; g2.position.y=-1; envScene.add(g2);
+const skyEnv=pm.fromScene(envScene,0.02).texture;
+
+// paddock: textured grass disc (one draw call) and a hill line; no generated grass blades
+const paddock=new THREE.Group(); scene.add(paddock); paddock.add(sky);
+function grassTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  x.fillStyle='#55722f';x.fillRect(0,0,256,256);
+  for(let i=0;i<5000;i++){const h=70+Math.random()*22,l=22+Math.random()*20;x.strokeStyle=`hsl(${h},${32+Math.random()*18}%,${l}%)`;x.lineWidth=1+Math.random();const px=Math.random()*256,py=Math.random()*256;x.beginPath();x.moveTo(px,py);x.lineTo(px+(Math.random()-.5)*4,py-3-Math.random()*5);x.stroke()}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(900,900);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t}
+const ground=new THREE.Mesh(new THREE.CircleGeometry(1200,64),new THREE.MeshLambertMaterial({map:grassTex(),color:0xa9b29a}));
+ground.rotation.x=-Math.PI/2; ground.position.set(1.75,G-0.01,0); paddock.add(ground);
+[[950,0x9db2c8,85,0],[640,0x87a294,38,2.1]].forEach(([r,col,hmax,ph])=>{const seg=160,pos=[],idx=[];
+  for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2,h=hmax*(0.35+0.35*Math.sin(a*3+ph)+0.2*Math.sin(a*7.3+ph*2)+0.1*Math.sin(a*17+ph));
+    pos.push(Math.cos(a)*r,-5,Math.sin(a)*r, Math.cos(a)*r,Math.max(4,h),Math.sin(a)*r);if(i<seg){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
+  paddock.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,fog:false})))});
+const studio=new THREE.Group(); scene.add(studio);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(60,64),new THREE.MeshBasicMaterial({color:0xe9ecf2})); floor.rotation.x=-Math.PI/2; floor.position.y=G-0.003; studio.add(floor);
+let scn='paddock';
+function applyScene(){const pad=scn==='paddock';paddock.visible=pad;studio.visible=!pad;
+  if(pad){scene.background=null;scene.environment=skyEnv;scene.environmentIntensity=0.85;scene.fog=new THREE.Fog(0xcfe2f0,60,700);hemi.intensity=0.6;sun.intensity=2.6}
+  else{scene.background=new THREE.Color(0xe9ecf2);scene.environment=studioEnv;scene.environmentIntensity=0.95;scene.fog=null;hemi.intensity=0.4;sun.intensity=2.2}
+  document.getElementById('sceneBtn').setAttribute('aria-pressed',!pad);kick()}
+applyScene();
+
+// ---- materials: B11 Rich Blue paint and finishes ----
+const MAT={
+  paint:new THREE.MeshPhysicalMaterial({color:0x1b2c9c,roughness:0.34,metalness:0.08,clearcoat:0.9,clearcoatRoughness:0.08}),
+  chrome:new THREE.MeshStandardMaterial({color:0xe9edf2,metalness:1,roughness:0.12}),
+  rubber:new THREE.MeshStandardMaterial({color:0x1e1e1f,roughness:0.82,metalness:0}),
+  rim:new THREE.MeshStandardMaterial({color:0x8a8f95,roughness:0.5,metalness:0.4}),
+  zinc:new THREE.MeshStandardMaterial({color:0xb7bcc2,roughness:0.35,metalness:0.9}),
+  brass:new THREE.MeshStandardMaterial({color:0xc29a4a,roughness:0.35,metalness:0.9}),
+  nylon:new THREE.MeshStandardMaterial({color:0xece8dc,roughness:0.55}),
+  lens:new THREE.MeshPhysicalMaterial({color:0xb01818,roughness:0.15,clearcoat:1,emissive:0xff2a14,emissiveIntensity:0.04}),
+  amber:new THREE.MeshPhysicalMaterial({color:0xd8820e,roughness:0.15,clearcoat:1,emissive:0xff9a10,emissiveIntensity:0.04}),
+  wled:new THREE.MeshPhysicalMaterial({color:0xd6dde2,roughness:0.12,clearcoat:1,emissive:0xf4f8ff,emissiveIntensity:0}),
+  black:new THREE.MeshStandardMaterial({color:0x19191c,roughness:0.55,metalness:0.1}),
+  bin:new THREE.MeshStandardMaterial({color:0xbcbfc2,roughness:0.62,metalness:0,envMapIntensity:0.3})
+};
+const timber=new THREE.MeshStandardMaterial({color:0x9a6b3f,roughness:0.85});
+const BODIES=['frame','forks','drawbar','wheels','bins','liftBarrel','liftRod','tiltBarrel','tiltRod','shiftBarrel','shiftRod'];
+let N={}, root=null;
+const FONT='Poppins, "Arial Narrow", Arial, sans-serif';
+function sideDecal(flip,label){
+  const c=document.createElement('canvas');c.width=1024;c.height=96;const x=c.getContext('2d');x.scale(0.5,0.5);
+  if(flip){x.translate(2048,0);x.scale(-1,1)}
+  x.fillStyle='#16206e';x.beginPath();x.moveTo(0,10);x.lineTo(1880,10);x.lineTo(1770,182);x.lineTo(0,182);x.fill();
+  x.fillStyle='#3d55c9';x.beginPath();x.moveTo(1880,10);x.lineTo(1940,10);x.lineTo(1830,182);x.lineTo(1770,182);x.fill();
+  if(flip){x.setTransform(1,0,0,1,0,0);x.scale(0.5,0.5)}
+  const ox=flip?360:60;x.fillStyle='#fff';x.font=`italic 700 128px ${FONT}`;x.textBaseline='alphabetic';x.fillText('TRANSTAK',ox,148);
+  const w=x.measureText('TRANSTAK').width;x.font=`500 34px ${FONT}`;x.fillText('®',ox+w+6,62);
+  x.font=`italic 600 76px ${FONT}`;x.fillText(label,ox+w+56,148);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+let decals=[];
+function addDecals(){decals.forEach(d=>d.parent&&d.parent.remove(d));decals=[];
+  const g=new THREE.PlaneGeometry(1.36,0.1275),opts={roughness:0.4,transparent:true,polygonOffset:true,polygonOffsetFactor:-4};
+  [[0.7512,0,false],[-0.7512,Math.PI,true]].forEach(([z,r,f])=>{const d=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:sideDecal(f,C.label),...opts}));d.position.set(0.86,-0.024,z);d.rotation.y=r;N.frame.add(d);decals.push(d)});kick()}
+
+// baked soft shadow: one top-down silhouette of the trailer at load, blurred onto a ground plane
+function bakeShadow(){
+  const W=512,H=192,x0=-1.4,x1=5.4,zh=(x1-x0)*H/W/2;
+  const oc=new THREE.OrthographicCamera(x0,x1,zh,-zh,0.1,20); oc.position.set(0,5,0); oc.up.set(0,0,-1); oc.lookAt(0,0,0);
+  const rt=new THREE.WebGLRenderTarget(W,H); const black=new THREE.MeshBasicMaterial({color:0}); const ss=new THREE.Scene(); ss.background=new THREE.Color(0xffffff);
+  const bv=N.bins.visible; N.bins.visible=false; LAMPS.forEach(L=>{if(L.sprite)L.sprite.visible=false});
+  scene.remove(root); ss.add(root); ss.overrideMaterial=black; R.setRenderTarget(rt); R.render(ss,oc); R.setRenderTarget(null); ss.remove(root); scene.add(root);
+  N.bins.visible=bv;
+  const px=new Uint8Array(W*H*4); R.readRenderTargetPixels(rt,0,0,W,H,px); rt.dispose();
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const id=x.createImageData(W,H);
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const s=((H-1-j)*W+i)*4,d=(j*W+i)*4;id.data[d]=id.data[d+1]=id.data[d+2]=0;id.data[d+3]=255-px[s]}
+  x.putImageData(id,0,0);
+  const c2=document.createElement('canvas');c2.width=W;c2.height=H;const y=c2.getContext('2d');y.filter='blur(7px)';y.globalAlpha=0.55;y.drawImage(c,0,0);y.filter='blur(2px)';y.globalAlpha=0.35;y.drawImage(c,0,0);
+  const t=new THREE.CanvasTexture(c2);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,zh*2),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,color:0x000000,alphaMap:t}));
+  pl.rotation.x=-Math.PI/2; pl.position.set((x0+x1)/2,G+0.003,0); pl.renderOrder=-1; scene.add(pl);
+}
+
+function onModel(gl){
+  root=gl.scene; N={};
+  root.traverse(o=>{if(o.isMesh){const k=o.material&&o.material.name;if(k==='ram')o.material=MAT.paint;else if(MAT[k])o.material=MAT[k];o.material.side=THREE.DoubleSide}});
+  scene.add(root);
+  for(const k of BODIES){N[k]=root.getObjectByName(k);if(N[k])N[k].matrixAutoUpdate=false}
+  { // hydraulic accumulator in its ring bracket on the frame
+    const a=C.acc,g=new THREE.Group(),body=MAT.paint;
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(a.r,a.r,a.len-2*a.r*0.55,32),body));
+    for(const sgn of [1,-1]){const cap=new THREE.Mesh(new THREE.SphereGeometry(a.r,32,12,0,Math.PI*2,0,Math.PI/2),body);cap.scale.y=0.55;cap.position.y=sgn*(a.len/2-a.r*0.55);if(sgn<0)cap.rotation.x=Math.PI;g.add(cap)}
+    const valve=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,0.04,16),MAT.zinc);valve.position.y=a.len/2+0.01;g.add(valve);
+    const port=new THREE.Mesh(new THREE.CylinderGeometry(0.019,0.019,0.045,6),MAT.zinc);port.position.y=-a.len/2-0.012;g.add(port);
+    g.rotation.x=Math.PI/2;g.position.set(a.x,a.y,0);N.frame.add(g);
+  }
+  for(const s of [1,-1]){const b=new THREE.Mesh(new THREE.BoxGeometry(0.42,1,0.34),timber);b.visible=false;b.position.set(A.x,0,s*C.wheelZ);scene.add(b);blocks.push(b)}
+  attachFeats(); addLights();
+  document.fonts.load('italic 700 40px Poppins').catch(()=>{}).finally(()=>{if(N.frame)addDecals()});
+  applyVis(); pose(); bakeShadow();
+  const ld=document.getElementById('load');ld.style.opacity=0;setTimeout(()=>ld.hidden=true,400);
+  goView('hero',true); syncUI(); kick();
+}
+const blocks=[];
+
+// ---- feature hotspots (text from the 3500N product page) ----
+const FEATS=[
+ {t:'Multi-Swivel Hitch',d:'Drawbar-mounted for strength and precision, the Multi-Swivel Hitch provides maximum control when stacking and maneuvering the trailer in tight orchard spaces.',node:'drawbar',p:[-1.0,0.12,0],cam:[-2.6,1.4,3.0]},
+ {t:'High-Strength Tensile Pressed Steel Forks',d:'Taper-formed, tensile steel forks provide exceptional strength and durability with angled fork tips for sliding easily under bins for fast, secure handling. Stacking is made easy with engineered fork width & thickness providing excellent bin stability & control.',node:'forks',p:[4.72,-0.09,0.31],cam:[3.4,1.6,2.6]},
+ {t:'Heavy-duty RHS chassis',d:'Heavy-duty RHS chassis with reinforced design. Provides long-lasting strength and reliability in demanding orchard conditions.',node:'frame',p:[1.55,0.07,0.73],cam:[-1.6,1.9,4.4]},
+ {t:'Lift & tilt rams',d:'Double-acting lift and tilt rams provide smooth stacking and handling. Forks raise bins to a 900 mm lift height, with tilt control for precise load adjustment on uneven ground.',node:'tiltBarrel',p:[0.55,0.15,0.0],cam:[-2.6,1.9,2.6]},
+ {t:'Flotation wheels & mudguards',d:'18Ply Flotation Ag Wheels reduce ground compaction and provide maximum puncture resistance. Strong, rolled steel mudguards with post deflectors front & rear protect wheels from post strikes, minimise debris in bins, and give excellent overall wheel bay strength.',node:'wheels',p:[2.75,-0.025,0.97],cam:[-1.4,0.9,4.6]},
+ {t:'Hydraulic Accumulator',d:'Soft-Ride hydra-pneumatic suspension smooths out bumps and shocks, protecting fruit and bins while delivering a stable, controlled ride.',node:'frame',p:[0.48,0.35,0.12],cam:[-2.4,1.8,2.6]}
+];
+const spotsEl=document.getElementById('spots'),fcard=document.getElementById('fcard'),ftitle=document.getElementById('ftitle'),ftext=document.getElementById('ftext'),fnum=document.getElementById('fnum');
+let featOn=true,curF=-1;
+function attachFeats(){spotsEl.innerHTML='';
+  FEATS.forEach((f,i)=>{const b=document.createElement('button');b.className='spot';b.textContent=i+1;b.setAttribute('aria-label',`Feature ${i+1}: ${f.t}`);b.setAttribute('aria-pressed','false');b.hidden=true;b.addEventListener('click',()=>showFeat(i));spotsEl.appendChild(b);f.el=b;
+    const o=new THREE.Object3D();o.position.set(...f.p);N[f.node].add(o);f.obj=o})}
+function showFeat(i){curF=i;const f=FEATS[i];
+  FEATS.forEach((g,k)=>g.el.setAttribute('aria-pressed',k===i));
+  fcard.hidden=false;ftitle.textContent=f.t;ftext.textContent=f.d;fnum.textContent=`${i+1} of ${FEATS.length}`;
+  root.updateMatrixWorld(true);const w=f.obj.getWorldPosition(new THREE.Vector3());goTo(w.clone().add(new THREE.Vector3(...f.cam)),w)}
+function closeFeat(){curF=-1;fcard.hidden=true;FEATS.forEach(g=>g.el&&g.el.setAttribute('aria-pressed','false'));kick()}
+document.getElementById('fclose').addEventListener('click',()=>{closeFeat();goView('hero')});
+document.getElementById('fprev').addEventListener('click',()=>showFeat((curF+FEATS.length-1)%FEATS.length));
+document.getElementById('fnext').addEventListener('click',()=>showFeat((curF+1)%FEATS.length));
+const ray=new THREE.Raycaster(),_w=new THREE.Vector3();ray.camera=cam;
+function placeSpots(check){
+  if(!root) return; const w=cv.clientWidth,h=cv.clientHeight;
+  FEATS.forEach(f=>{
+    if(!featOn){f.el.hidden=true;return}
+    f.obj.getWorldPosition(_w);const p=_w.clone().project(cam);
+    f.el.hidden=p.z>1||Math.abs(p.x)>1.02||Math.abs(p.y)>1.02;
+    f.el.style.transform=`translate(${(p.x*.5+.5)*w}px,${(-p.y*.5+.5)*h}px)`;
+    if(check){const dir=_w.clone().sub(cam.position),dist=dir.length();ray.set(cam.position,dir.normalize());ray.far=dist-0.06;
+      f.el.classList.toggle('behind',ray.intersectObject(root,true).some(x=>x.object.visible&&!x.object.isSprite))}
+  });
+}
+
+// ---- lights: LED work light on top of each tail light box, on the rear of each mudguard ----
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.25,'rgba(255,255,255,0.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+const GT=glowTex(); let LAMPS=[];
+function addLights(){LAMPS=[];
+  for(const s of [1,-1]){const z=s*0.792;
+    const sp=new THREE.SpotLight(0xf2f6ff,0,16,0.55,0.6,1.4);sp.position.set(3.206,0.284,z);sp.target.position.set(7.6,G,z*1.6);N.frame.add(sp,sp.target);LAMPS.push({kind:'work',light:sp});
+    const mk=(col,x,y,zz,sz,kind)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:GT,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));m.position.set(x,y,zz);m.scale.setScalar(sz);m.visible=false;N.frame.add(m);LAMPS.push({kind,sprite:m})};
+    mk(0xffffff,3.211,0.284,z,0.42,'work');mk(0xff2a14,3.236,0.164,z-s*0.035,0.2,'tail');mk(0xffa21a,3.236,0.164,z+s*0.035,0.24,'ind')}}
+function lampTick(t){const flash=S.road&&(t%0.7)<0.38;
+  MAT.wled.emissiveIntensity=S.work?2.4:0;MAT.lens.emissiveIntensity=S.road?1.6:0.04;MAT.amber.emissiveIntensity=flash?2.2:0.04;
+  for(const L of LAMPS){if(L.light){L.light.intensity=S.work?28:0;continue}
+    L.sprite.material.opacity=L.kind==='work'?(S.work?0.9:0):L.kind==='tail'?(S.road?0.85:0):(flash?1:0);L.sprite.visible=L.sprite.material.opacity>0}}
+
+// ---- posing ----
+const M4=()=>new THREE.Matrix4();
+function place(o,th,p0,p1){o.matrix.makeTranslation(p1.x,p1.y,0).multiply(M4().makeRotationZ(th)).multiply(M4().makeTranslation(-p0.x,-p0.y,0));o.matrixWorldNeedsUpdate=true}
+let last=null;
+const $=id=>document.getElementById(id);
+const hgt=$('hgt'),ang=$('ang'),note=$('note'),liftEl=$('lift'),tiltEl=$('tilt'),shiftEl=$('shift');
+function pose(){
+  if(!N.frame) return;
+  const [le0,te0]=rams(S.u,S.toff);
+  const rest=solve(le0,te0,0);
+  // Soft-Ride: the accumulator lets the lift ram give, so the forks pitch about a third as much as the frame
+  const s=solve(le0,te0,S.h,S.h>0.0005&&rest?((g,b)=>g-(b-rest.b)*0.65):null)||last; if(!s) return; last=s;
+  const {a,b,g,h}=s,O=V2(0,0);
+  place(N.frame,b,A,V2(A.x,A.y+h)); place(N.wheels,0,A,V2(A.x,A.y+h));
+  place(N.forks,b+g,O,wFrame(O,b,h)); place(N.bins,b+g,O,wFrame(O,b,h));
+  place(N.drawbar,b+a,O,wFrame(O,b,h));
+  // side shift (3500NS): fork assembly, bins and ram rod slide along the front pivot; the ram barrel stays put
+  const sh=C.shift?S.sh:0,Tz=M4().makeTranslation(0,0,sh);
+  if(N.shiftBarrel){place(N.shiftBarrel,b+g,O,wFrame(O,b,h));place(N.shiftRod,b+g,O,wFrame(O,b,h));N.shiftRod.matrix.premultiply(Tz)}
+  if(sh){N.forks.matrix.premultiply(Tz);N.bins.matrix.premultiply(Tz)}
+  const lb=wFrame(LB,b,h),lt=wPiv(LT,g,b,h),tb=wFrame(TB,b,h),tr=wPiv(TR,a,b,h);
+  const dl=Math.atan2(lt.y-lb.y,lt.x-lb.x)-Math.atan2(LT.y-LB.y,LT.x-LB.x),dtl=Math.atan2(tr.y-tb.y,tr.x-tb.x)-Math.atan2(TR.y-TB.y,TR.x-TB.x);
+  place(N.liftBarrel,dl,LB,lb); place(N.liftRod,dl,LT,lt);
+  if(sh){const d=new THREE.Vector3(lt.x-lb.x,lt.y-lb.y,0),L=d.length();d.normalize();   // lift ram swings on its spherical ends
+    const Rm=M4().makeTranslation(lb.x,lb.y,0).multiply(M4().makeRotationAxis(new THREE.Vector3(d.y,-d.x,0),Math.asin(sh/L))).multiply(M4().makeTranslation(-lb.x,-lb.y,0));
+    N.liftBarrel.matrix.premultiply(Rm);N.liftRod.matrix.premultiply(Rm)}
+  place(N.tiltBarrel,dtl,TB,tb); place(N.tiltRod,dtl,TR,tr);
+  blocks.forEach(k=>{k.visible=h>0.003;k.scale.y=Math.max(0.001,h);k.position.y=G+h/2});
+  const le=lt.distanceTo(lb)-(L0l-C.liftIn),te=tr.distanceTo(tb)-(L0t-C.tiltIn);
+  $('liftV').textContent=`ram ${Math.round(le*1000)} mm`; $('tiltV').textContent=`ram ${Math.round(te*1000)} mm`;
+  if(C.shift){$('shf').textContent=(Math.abs(sh)<0.0005?'0':(sh>0?'R ':'L ')+Math.round(Math.abs(sh)*1000))+' mm';$('shiftV').textContent=`ram ${Math.round((sh+0.05)*1000)} mm`}
+  hgt.textContent=Math.max(0,Math.round(s.height*1000)).toLocaleString()+' mm';
+  const dg=THREE.MathUtils.radToDeg(s.angle); ang.textContent=(Math.abs(dg)<0.5?'0':dg.toFixed(Math.abs(dg)<10?1:0))+'°';
+  note.textContent=S.work&&S.road?'Work lights and road lights on':S.work?'LED work lights on':S.road?'Tail lights on, indicators flashing':
+    S.shDemo?'Side shift slides the forks 50 mm either way to line up on a bin':
+    S.ride?'Soft-Ride: the accumulator lets the lift ram give over the bump':
+    Math.abs(S.toff)>0.003?'Tilt pitches the whole trailer on its axle':
+    s.height<0.14?'Forks on the ground: back under the bins':
+    s.height>H1-0.02?'Fork tops at 1.0 m, still level: stack, then tilt to suit':'';
+}
+function applyVis(){N.bins.visible=S.bins}
+
+// ---- controls: each one changes only its own part; a control is locked while its own part is moving ----
+const busy={forks:false,shift:false};
+function syncUI(){
+  document.querySelectorAll('[data-p]').forEach(b=>{const p=PRESET[b.dataset.p];b.setAttribute('aria-pressed',S.goal===null&&Math.abs(S.u-p[0])<0.002&&Math.abs(S.toff-p[1])<0.002);b.disabled=busy.forks});
+  $('binBtn').setAttribute('aria-pressed',S.bins);
+  $('workBtn').setAttribute('aria-pressed',S.work);$('roadBtn').setAttribute('aria-pressed',S.road);$('rideBtn').setAttribute('aria-pressed',S.ride);
+  if(C.shift){$('shiftBtn').setAttribute('aria-pressed',S.shDemo);$('shiftBtn').disabled=busy.shift}
+  $('featBtn').setAttribute('aria-pressed',featOn);$('spin').setAttribute('aria-pressed',ctl.autoRotate);
+}
+let lastTap=0;const once=fn=>e=>{const t=performance.now();if(t-lastTap<300)return;lastTap=t;fn(e);syncUI();kick()}; // ignore double taps
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',once(()=>{if(busy.forks)return;S.goal=PRESET[b.dataset.p].slice();busy.forks=true})));
+liftEl.addEventListener('input',()=>{S.goal=null;busy.forks=false;S.u=liftEl.value/1000;syncUI();kick()});
+tiltEl.addEventListener('input',()=>{S.goal=null;busy.forks=false;S.toff=tiltEl.value/1000;syncUI();kick()});
+$('binBtn').addEventListener('click',once(()=>{S.bins=!S.bins;applyVis()}));
+$('workBtn').addEventListener('click',once(()=>{S.work=!S.work}));
+$('roadBtn').addEventListener('click',once(()=>{S.road=!S.road}));
+$('rideBtn').addEventListener('click',once(()=>{S.ride=!S.ride;S.rideT=0}));
+if(C.shift){
+  // demo on: forks swing side to side; demo off: forks glide back to centre (button locked until they're there)
+  $('shiftBtn').addEventListener('click',once(()=>{if(busy.shift)return;S.shDemo=!S.shDemo;if(S.shDemo){S.shT=Math.asin(Math.max(-1,Math.min(1,S.sh/C.shift)))/1.1;S.shGoal=null}else{S.shGoal=0;busy.shift=S.sh!==0}}));
+  shiftEl.addEventListener('input',()=>{S.shDemo=false;S.shGoal=null;busy.shift=false;S.sh=shiftEl.value/1000;syncUI();kick()});
+}
+$('featBtn').addEventListener('click',once(()=>{featOn=!featOn;if(!featOn)closeFeat()}));
+$('spin').addEventListener('click',once(()=>{ctl.autoRotate=!ctl.autoRotate}));
+$('sceneBtn').addEventListener('click',once(()=>{scn=scn==='paddock'?'studio':'paddock';applyScene()}));
+$('resetBtn').addEventListener('click',once(()=>{
+  Object.assign(S,{u:TRAVEL,toff:0,goal:null,h:0,ride:false,rideT:0,work:false,road:false,bins:true,sh:0,shDemo:false,shT:0,shGoal:null});busy.forks=busy.shift=false;
+  featOn=true;closeFeat();ctl.autoRotate=false;scn='paddock';applyScene();applyVis();goView('hero');pose()}));
+
+// ---- camera views ----
+const VIEWS={hero:[-6.2,1.5,7.0],side:[0,0.2,10.6],rear:[9.6,0.9,2.6],rams:[-2.6,1.5,3.1]};
+let fly=null;
+function goView(k,instant){
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));
+  const fit=Math.max(1,(cam.aspect<1?0.95:1.6)/Math.min(1.6,cam.aspect))*(cam.view?cam.view.fullHeight/cam.view.height:1)**0.85;
+  const tg=k==='rams'?new THREE.Vector3(0.45,0.25,0):centre.clone();
+  const to=new THREE.Vector3(...VIEWS[k]).multiplyScalar(k==='rams'?fit**0.6:fit).add(tg);
+  if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches){cam.position.copy(to);ctl.target.copy(tg);fly=null;kick();return}
+  fly={from:cam.position.clone(),to,tf:ctl.target.clone(),tt:tg,t:0};
+}
+function goTo(pos,tgt){document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',false));
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){cam.position.copy(pos);ctl.target.copy(tgt);fly=null;kick();return}
+  fly={from:cam.position.clone(),to:pos,tf:ctl.target.clone(),tt:tgt,t:0}}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',once(()=>goView(b.dataset.v))));
+ctl.addEventListener('start',()=>{fly=null;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',false))});
+
+// ---- render loop: only draws while something moves ----
+let comp=null;
+if(AO){const rt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4});comp=new AO.EffectComposer(R,rt);comp.addPass(new AO.RenderPass(scene,cam));
+  try{const ao=new AO.GTAOPass(scene,cam,1,1);ao.updateGtaoMaterial({radius:0.3,distanceExponent:1.5,thickness:1.2,scale:1.1,samples:12});ao.blendIntensity=0.85;
+    // lamp glows are flat sprites: keep them out of the ambient-occlusion pass
+    const aoRender=ao.render.bind(ao);ao.render=(...r)=>{const v=LAMPS.filter(L=>L.sprite&&L.sprite.visible);v.forEach(L=>L.sprite.visible=false);aoRender(...r);v.forEach(L=>L.sprite.visible=true)};comp.addPass(ao)}catch(e){}
+  comp.addPass(new AO.OutputPass())}
+const bar=document.querySelector('.bar');
+function resize(){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(h*0.4,bar.offsetHeight);R.setSize(w,h,false);if(comp)comp.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h+d,0,d,w,h);cam.updateProjectionMatrix();kick()}
+new ResizeObserver(resize).observe(cv); new ResizeObserver(resize).observe(bar); resize();
+let prev=performance.now(),tick=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(0.05,(now-prev)/1000);prev=now;
+  let moving=false;
+  if(S.goal!==null){let done=true;const mv=(v,t,sp)=>{const d=t-v;if(Math.abs(d)<=sp)return t;done=false;return v+Math.sign(d)*sp};
+    S.u=mv(S.u,S.goal[0],dt*0.2);S.toff=mv(S.toff,S.goal[1],dt*0.12);
+    if(done){S.goal=null;busy.forks=false;syncUI()}liftEl.value=Math.round(S.u*1000);tiltEl.value=Math.round(S.toff*1000);moving=true}
+  if(C.shift){
+    if(S.shDemo){S.shT+=dt;S.sh=C.shift*Math.sin(S.shT*1.1);moving=true}
+    else if(S.shGoal!==null){const d=S.shGoal-S.sh;if(Math.abs(d)<=dt*0.05){S.sh=S.shGoal;S.shGoal=null;busy.shift=false;syncUI()}else S.sh+=Math.sign(d)*dt*0.05;moving=true}
+    shiftEl.value=Math.round(S.sh*1000)}
+  if(S.ride){S.rideT+=dt}const bump=S.ride?0.07*Math.max(0,Math.sin(S.rideT*1.5))**2:0;
+  if(S.ride||S.h>0.0002){S.h+=(bump-S.h)*Math.min(1,dt*10);if(!S.ride&&S.h<0.0002)S.h=0;moving=true}
+  S.clock+=dt; if(S.road) moving=true;
+  if(fly){fly.t=Math.min(1,fly.t+dt*1.3);const k=1-Math.pow(1-fly.t,3);cam.position.lerpVectors(fly.from,fly.to,k);ctl.target.lerpVectors(fly.tf,fly.tt,k);if(fly.t>=1)fly=null;moving=true}
+  const camMoved=ctl.update();
+  if(!(moving||camMoved||dirty||ctl.autoRotate)) return;
+  dirty=false; lampTick(S.clock); pose();
+  if(comp)comp.render();else R.render(scene,cam);
+  placeSpots((tick++%10)===0);
+}
+requestAnimationFrame(frame);
+if(Q.has('test')) window.__v={S,N:()=>N,busy,cam,ctl,PRESET,goView,render:()=>{lampTick(S.clock);pose();if(comp)comp.render();else R.render(scene,cam);placeSpots(true)}};
+
+// ---- model: loaded only after the tap ----
+const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const gl=await loader.loadAsync('model.glb',e=>{if(e.total)document.getElementById('load').textContent=`Loading model… ${Math.round(e.loaded/e.total*100)}%`});
+onModel(gl);
+liftEl.value=Math.round(S.u*1000);
+}
+}
+</script>
+</body>
+</html>
