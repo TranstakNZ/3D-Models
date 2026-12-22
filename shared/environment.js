@@ -82,6 +82,7 @@ export function createEnvironment( THREE, opts = {} ) {
 
 	// size and position of the current model (set by fit)
 	const centre = new THREE.Vector3( 1.1, 0.75, 0 );
+	const fitBox = new THREE.Box3(), fitPts = []; let hasBox = false;
 	let scale = 1, groundY = 0, front = opts.front === - 1 ? - 1 : 1;   // front: +1 = drawbar toward +x (tippers), -1 = toward -x
 	setGround( - 0.75 );
 
@@ -100,6 +101,17 @@ export function createEnvironment( THREE, opts = {} ) {
 		if ( o.front !== undefined ) front = o.front === - 1 ? - 1 : 1;
 		object.updateMatrixWorld( true );
 		const box = new THREE.Box3().setFromObject( object ), size = box.getSize( new THREE.Vector3() );
+		fitBox.copy( box ); hasBox = true;
+		// corners of each part's own box: a tight outline of the model for framing the start view
+		fitPts.length = 0; const b2 = new THREE.Box3();
+		object.traverse( o => {
+
+			if ( ! o.isMesh || ! o.visible || ! o.geometry ) return;
+			if ( ! o.geometry.boundingBox ) o.geometry.computeBoundingBox();
+			b2.copy( o.geometry.boundingBox ).applyMatrix4( o.matrixWorld );
+			for ( let k = 0; k < 8; k ++ ) fitPts.push( new THREE.Vector3( k & 1 ? b2.max.x : b2.min.x, k & 2 ? b2.max.y : b2.min.y, k & 4 ? b2.max.z : b2.min.z ) );
+
+		} );
 		const length = Math.max( size.x, size.z );
 		scale = length / 5.6;                                   // 1.0 = 8 t tip trailer
 		centre.set( ( box.min.x + box.max.x ) / 2 - 0.43 * scale * front, box.max.y - ( 0.422 + 0.045 * ( scale - 1 ) ), ( box.min.z + box.max.z ) / 2 );   // aim just below the top, set back from the middle
@@ -192,7 +204,29 @@ export function createEnvironment( THREE, opts = {} ) {
 	function cameraStart() {
 
 		const fit = Math.max( 1, ( camera.aspect < 1 ? 1.15 : 1.6 ) / Math.min( 1.6, camera.aspect ) ) * ( camera.view ? camera.view.fullHeight / camera.view.height : 1 ) ** 0.85;
-		return { position: new THREE.Vector3( HERO[ 0 ] * front, HERO[ 1 ], HERO[ 2 ] ).multiplyScalar( scale * fit ).add( centre ), target: centre.clone() };
+		const dir = new THREE.Vector3( HERO[ 0 ] * front, HERO[ 1 ], HERO[ 2 ] ).multiplyScalar( scale * fit );
+		// long models (drawbar far out front): step back until the whole model sits inside the frame sideways
+		if ( hasBox ) {
+
+			const c = camera.clone(), p = new THREE.Vector3(), base = dir.length();
+			for ( let i = 0; i < 4; i ++ ) {
+
+				c.position.copy( dir ).add( centre ); c.lookAt( centre ); c.updateMatrixWorld( true );
+				let m = 0;
+				for ( const q of fitPts ) m = Math.max( m, Math.abs( p.copy( q ).project( c ).x ) );
+
+				if ( m > 1 ) dir.multiplyScalar( 1 + ( m - 1 ) * 0.9 );
+				// a slim model left small in the frame comes closer (up to 30 %), so it reads as big as an 8 t
+				// (the 8, 10 and 12 t tippers already fill the frame this much, so they don't move)
+				else if ( m < ( camera.aspect < 1 ? 0.85 : 0.58 ) && dir.length() > base * 0.71 ) dir.multiplyScalar( Math.max( base * 0.7 / dir.length(), m / ( camera.aspect < 1 ? 0.97 : 0.62 ) ) );
+				else break;
+
+			}
+
+		}
+
+		if ( controls && controls.maxDistance < dir.length() * 1.15 ) controls.maxDistance = dir.length() * 1.15;   // zoom-out limit must allow the start view
+		return { position: dir.add( centre ), target: centre.clone() };
 
 	}
 
