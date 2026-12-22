@@ -5,34 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transtak 8 Tonne Tip Trailer – 3D</title>
 <meta name="claude:search" content="Interactive 3D models of 8, 10 and 12 tonne farm tip trailers built from their SolidWorks CAD, with a size switch. Viewers spin and zoom the trailer, tip the deck through the full hoist stroke while the tail door swings free, lower the jack stand and rock the walking-beam bogies over timber blocks. Blue painted chassis with aluminium sides in a studio-lit product shot, like an online configurator.">
+<link rel="stylesheet" href="../../shared/ui.css?v=202612230837">
 <style>
 /* VOICE: confident farm-machinery product page, plain-spoken.
    IDEA: a showroom turntable — the trailer fills the screen, controls sit like a dash panel.
    PICTURE: the live CAD model, every moving part working on its real pivot.
    COLOUR+TYPE: Transtak navy #0f1d68 panel, soft studio grey sweep, B11 rich blue machine; Poppins.
    LAYOUT: model full bleed; title top-left, views top-right, dash along the bottom; stacks on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#e9ecf2,#0d1330);--ink:light-dark(#0f1d68,#eef1ff);--soft:light-dark(#4b5383,#a9b0d6);--panel:#0f1d68;--acc:#2ec4d6}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<style>
-@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/poppins-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/poppins-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:Poppins;font-style:italic;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-600-italic.woff2) format('woff2')}
-@font-face{font-family:Poppins;font-style:italic;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-700-italic.woff2) format('woff2')}
-</style>
-<style>
-.poster{position:fixed;inset:0;z-index:50;background:#fff;display:grid;place-items:center;cursor:pointer}
-.poster img{width:100%;height:100%;object-fit:contain;display:block}
-.poster button{position:absolute;left:50%;bottom:clamp(16px,7%,48px);transform:translateX(-50%);font:600 16px Poppins,Arial,sans-serif;color:#fff;background:#0f1d68;border:0;border-radius:999px;height:48px;padding:0 24px 0 20px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 24px -10px #0f1d68aa;cursor:pointer}
-.poster button:focus-visible{outline:3px solid #2fc6f6;outline-offset:3px}
-.poster button svg{width:22px;height:22px}
-.poster.gone{display:none}
 </style>
 </head>
 <body>
@@ -40,17 +23,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system
 .stage{position:fixed;inset:0;background:var(--bg)}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 .head{position:absolute;left:clamp(16px,3vw,36px);top:clamp(14px,2.5vw,30px);pointer-events:none}
-.head h1{margin:0;font-weight:600;font-size:clamp(24px,3.4vw,40px);line-height:1.05;letter-spacing:-.01em}
-.head p{margin:6px 0 0;color:var(--soft);font-size:14px}
+.head h1{margin:0}
+.head p{margin:6px 0 0}
 .models{pointer-events:auto;display:inline-flex;margin-top:10px;background:light-dark(#ffffffd0,#ffffff14);border:1px solid light-dark(#0f1d6826,#ffffff26);border-radius:12px;padding:3px;gap:2px;backdrop-filter:blur(6px)}
-.seg{font:600 15px Poppins,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:9px;height:38px;min-width:56px;padding:0 12px;cursor:pointer}
-.seg[aria-pressed=true]{background:var(--panel);color:#fff}
-.seg:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .views{position:absolute;right:clamp(12px,2.5vw,30px);top:clamp(14px,2.5vw,30px);display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
-.chip{font:500 14px Poppins,sans-serif;color:var(--ink);background:light-dark(#ffffffd0,#ffffff14);border:1px solid light-dark(#0f1d6826,#ffffff26);border-radius:999px;padding:0 14px;height:38px;cursor:pointer;backdrop-filter:blur(6px);white-space:nowrap}
-.chip:hover{border-color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--panel);color:#fff;border-color:var(--panel)}
-button:disabled{opacity:.5;cursor:progress}
 .load{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--soft);pointer-events:none;transition:opacity .5s}
 </style>
 <style>
@@ -88,8 +64,6 @@ button:disabled{opacity:.5;cursor:progress}
 
 <style>
 .dash{position:fixed;left:50%;bottom:clamp(12px,2.5vw,28px);transform:translateX(-50%);width:min(820px,calc(100% - 24px));background:var(--panel);color:#fefefe;border-radius:18px;padding:14px 18px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 18px;align-items:center;box-shadow:0 18px 40px -18px #0f1d6899}
-.btn{font:600 15px Poppins,sans-serif;height:46px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--acc);color:#06203a;white-space:nowrap}
-.btn:focus-visible,.chip:focus-visible,.tog:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .sl{display:grid;gap:2px}
 .sl label{font-size:13px;opacity:.8}
 input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--acc);background:transparent;cursor:pointer}
@@ -98,13 +72,9 @@ input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--acc);backgr
 .read b{font-size:22px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .read span{font-size:13px;opacity:.75;white-space:nowrap}
 .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #ffffff22;padding-top:10px}
-.tog{font:500 14px Poppins,sans-serif;height:40px;padding:0 14px;border-radius:10px;border:1px solid #ffffff33;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.tog::before{content:"";width:10px;height:10px;border-radius:50%;background:#ffffff40}
-.tog[aria-pressed=true]{background:#ffffff14;border-color:var(--acc)}
-.tog[aria-pressed=true]::before{background:var(--acc)}
 .note{margin-left:auto;font-size:13px;opacity:.7;align-self:center}
 /* phones: compact panel, options and views in one swipeable row each, so the trailer stays in view */
-@media(max-width:600px){.head h1{font-size:22px}.head p,.note,.sl label,.read div:last-child{display:none}.views{top:58px;right:0;left:0;padding:0 12px;max-width:none;justify-content:flex-start;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.views::-webkit-scrollbar{display:none}.multi .views{top:104px}.models{margin-top:6px}.seg{height:32px;min-width:46px}.chip{height:32px;padding:0 11px;font-size:13px;flex:none}.dash{bottom:8px;width:calc(100% - 16px);padding:8px 10px 8px;gap:6px 10px;border-radius:14px}.btn{height:38px;padding:0 13px;font-size:14px}input[type=range]{height:32px}.read b{font-size:17px}.read span{font-size:11px}.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:8px;gap:6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.row::-webkit-scrollbar{display:none}.tog{height:34px;padding:0 11px;font-size:13px;flex:none;white-space:nowrap}}
+@media(max-width:600px){.head p,.note,.sl label,.read div:last-child{display:none}.views{top:58px;right:0;left:0;padding:0 12px;max-width:none;justify-content:flex-start;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.views::-webkit-scrollbar{display:none}.multi .views{top:104px}.models{margin-top:6px}.dash{bottom:8px;width:calc(100% - 16px);padding:8px 10px 8px;gap:6px 10px;border-radius:14px}input[type=range]{height:32px}.read b{font-size:17px}.read span{font-size:11px}.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:8px;gap:6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.row::-webkit-scrollbar{display:none}}
 </style>
 <div class="dash">
   <button class="btn" id="play">Raise deck</button>
@@ -124,19 +94,15 @@ input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--acc);backgr
 
 <div class="feat" id="feat" role="dialog" aria-modal="false" aria-labelledby="featT"><button class="x" id="featX" aria-label="Close">×</button><div class="k"><b id="featN">1</b><span id="featC">Feature 1 of 6</span></div><h2 id="featT"></h2><div id="featB"></div><div class="acts"><button class="do" id="featDo" hidden></button><div class="nav"><button id="featP" aria-label="Previous feature">‹</button><button id="featNx" aria-label="Next feature">›</button></div></div></div>
 <script>
-window.TT={models:["8t"],modelUrl:k=>'../'+k+'/model.glb?v=202612230828',featuresUrl:'../features.json?v=202612230828'};
+window.TT={models:["8t"],modelUrl:k=>'../'+k+'/model.glb?v=202612230837',featuresUrl:'../features.json?v=202612230837'};
 </script>
-<div class="poster" id="poster">
-  <img id="posterImg" alt="Transtak 8 Tonne Tip Trailer – 3D" src="poster.webp?v=202612230828">
-  <button id="go3d" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>Tap to view in 3D</button>
-</div>
-<script>
-(function(){var p=document.getElementById('poster'),k=(location.hash.slice(1)||'8t');
-  if(false&&["8t"].indexOf(k)>=0)document.getElementById('posterImg').src='../'+k+'/poster.webp?v=202612230828';
-  function go(){if(p.classList.contains('gone'))return;p.classList.add('gone');import('../viewer.js?v=202612230828')}
-  p.addEventListener('click',go);
-  if(/[?&]autoload\b/.test(location.search))go();
-})();
+<div class="tt-poster" id="poster"><img id="posterImg" alt="Transtak 8 Tonne Tip Trailer – 3D" src="poster.webp?v=202612230837"></div>
+<script type="module">
+import {createPoster,fetchWithProgress} from '../../shared/ui.js?v=202612230837';
+const k=location.hash.slice(1)||'8t';
+if(false&&["8t"].indexOf(k)>=0)document.getElementById('posterImg').src='../'+k+'/poster.webp?v=202612230837';
+// the viewer reports download progress and fades the poster when the first model is up
+createPoster(ui=>{TT.ui=ui;TT.fetch=fetchWithProgress;return import('../viewer.js?v=202612230837')});
 </script>
 
 </body>
