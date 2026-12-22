@@ -1,0 +1,76 @@
+[
+ {
+  "where": "hitch",
+  "title": "Swivel Hitch",
+  "text": [
+   "Built tough for strength and stability, giving smoother, safer towing across rough ground.",
+   "Safety chain eye mounts for on-road use."
+  ]
+ },
+ {
+  "where": "sides",
+  "title": "Folded Drop-In Aluminium or Steel Sides",
+  "text": [
+   "Super strong, and easy to remove or refit – by hand with aluminium, or with a forklift with steel."
+  ],
+  "do": "noSideBtn",
+  "doLabel": [
+   "Lift the sides off",
+   "Put the sides back"
+  ]
+ },
+ {
+  "where": "axle",
+  "title": "Heavy-Duty Gusseted Stub Axles",
+  "text": [
+   "Transtak trailers run gusseted and braced stub axles mounted on a high-tensile oscillating pin, built to take the punishment of full loads on rough country. This design spreads the stress, reduces wear, and keeps the trailer running straight and stable under the heaviest tipping conditions – year after year.",
+   "High-flotation agricultural tyres spread the weight to reduce compaction, improve grip, and keep the trailer steady in soft paddocks or on rolling country."
+  ],
+  "do": "oscBtn",
+  "doLabel": [
+   "Rock the walking beams",
+   "Stop rocking"
+  ]
+ },
+ {
+  "where": "chassis",
+  "title": "Cross-Braced RHS Chassis",
+  "text": [
+   "Engineered to resist twisting when tipping and moving heavy loads, ensuring long-lasting strength and stability."
+  ]
+ },
+ {
+  "where": "jack",
+  "title": "5 Tonne Swing-Away Jack",
+  "text": [
+   "Heavy-duty support for easy hitching, parking and storing. The swing-away design makes stowing simple, and when stowed neatly between the chassis beams, the jack stays protected and out of harm’s way."
+  ],
+  "do": "jackBtn",
+  "doLabel": [
+   "Swing the jack down",
+   "Swing the jack up"
+  ],
+  "12t": {
+   "title": "Heavy-Duty Jack Stand",
+   "text": [
+    "Heavy-duty support for easy hitching and parking. The jack lifts out of its storage socket on the drawbar and drops upright into the side socket – stowed, it stays protected and out of harm’s way."
+   ],
+   "doLabel": [
+    "Put the jack in its side socket",
+    "Stow the jack"
+   ]
+  }
+ },
+ {
+  "where": "tailgate",
+  "title": "Braced Corner Posts & Auto-Release Tailgate",
+  "text": [
+   "Quick-latch, auto-release tailgate design with spreading chains for fast, clean and controlled unloading."
+  ],
+  "do": "play",
+  "doLabel": [
+   "Tip the deck",
+   "Lower the deck"
+  ]
+ }
+]
