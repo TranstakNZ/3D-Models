@@ -40,7 +40,7 @@ export function createPoster( boot, opts = {} ) {
 
 			if ( done ) return;
 			const p = Math.max( 0, Math.min( 1, f ) );
-			txt.textContent = `Loading 3D model… ${Math.round( p * 100 )}%`; bar.style.width = ( p * 100 ) + '%';
+			txt.textContent = `Loading 3D model… ${Math.round( p * 100 )}%`; bar.style.width = `calc((100% - 44px) * ${p})`;
 
 		},
 		status( t ) { if ( ! done ) { txt.textContent = t; } },
