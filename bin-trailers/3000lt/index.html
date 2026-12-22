@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3000LT Bin Trailer – 3D</title>
+<meta name="description" content="Interactive 3D model of the Transtak 3000LT six-bin trailer: lift and tilt the forks on their real rams, switch the lights on and explore the key features.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ecf2,#0d1330);--ink:light-dark(#0f1d68,#eef1ff);--soft:light-dark(#4b5383,#a9b0d6);--panel:#0f1d68;--acc:#2ec4d6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.stage{position:fixed;inset:0;background:var(--bg)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.head{position:absolute;left:clamp(16px,3vw,36px);top:clamp(14px,2.5vw,30px);pointer-events:none;z-index:2}
+.head h1{margin:0;font-weight:600;font-size:clamp(24px,3.4vw,40px);line-height:1.05;letter-spacing:-.01em}
+.head p{margin:6px 0 0;color:var(--soft);font-size:14px}
+.views{position:absolute;right:clamp(12px,2.5vw,30px);top:clamp(14px,2.5vw,30px);display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw;z-index:2}
+.chip{font:500 14px Poppins,sans-serif;color:var(--ink);background:light-dark(#ffffffd0,#ffffff14);border:1px solid light-dark(#0f1d6826,#ffffff26);border-radius:999px;padding:0 14px;height:38px;cursor:pointer;backdrop-filter:blur(6px);white-space:nowrap}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--panel);color:#fff;border-color:var(--panel)}
+button:disabled{opacity:.5;cursor:progress}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--soft);pointer-events:none;transition:opacity .5s}
+/* poster: nothing heavy loads until the visitor taps */
+.poster{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#fff}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 45%}
+.poster h1{position:absolute;left:clamp(16px,3vw,36px);top:clamp(14px,2.5vw,30px);margin:0;font-weight:600;font-size:clamp(24px,3.4vw,40px);line-height:1.05;color:#0f1d68}
+.go{position:relative;font:600 16px Poppins,sans-serif;height:52px;padding:0 24px;border-radius:999px;border:0;background:var(--panel);color:#fff;cursor:pointer;box-shadow:0 14px 30px -12px #0f1d68cc;display:inline-flex;align-items:center;gap:10px;margin-top:38vh}
+.go::before{content:"";width:0;height:0;border-left:11px solid var(--acc);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.go:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.poster.gone{display:none}
+.pins{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.pin{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #fff;background:var(--panel);color:#fff;font:600 15px Poppins,sans-serif;display:grid;place-items:center;cursor:pointer;pointer-events:auto;box-shadow:0 4px 14px -4px #0f1d68aa;transition:opacity .25s,background .2s;will-change:transform}
+.pin::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--acc);opacity:0;animation:pulse 2.4s ease-out infinite}
+.pin:hover,.pin[aria-expanded=true]{background:var(--acc);color:#06203a}
+.pin:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.pin.dim{opacity:.38}.pin.off{opacity:0;pointer-events:none}
+@keyframes pulse{0%{transform:scale(.8);opacity:.9}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
+.feat{position:fixed;z-index:6;max-height:calc(100% - clamp(150px,20vh,190px) - 12px);overflow:auto;overscroll-behavior:contain;left:clamp(16px,3vw,36px);top:clamp(150px,20vh,190px);width:min(360px,calc(100% - 32px));background:light-dark(#fffffff2,#141c46f2);color:var(--ink);border:1px solid light-dark(#0f1d6820,#ffffff26);border-radius:16px;padding:16px 18px 14px;box-shadow:0 20px 44px -22px #0f1d68aa;backdrop-filter:blur(8px);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s}
+.feat.open{opacity:1;transform:none;pointer-events:auto}
+.feat .k{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.feat .k b{width:26px;height:26px;border-radius:50%;background:var(--panel);color:#fff;display:grid;place-items:center;font-size:13px}
+.feat h2{margin:8px 0 6px;font-size:19px;line-height:1.25;font-weight:600}
+.feat p{margin:0 0 8px;font-size:14.5px;line-height:1.55;color:light-dark(#2b3366,#d6dbf5)}
+.feat .acts{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.feat .do{font:600 14px Poppins,sans-serif;height:38px;padding:0 14px;border-radius:10px;border:0;background:var(--acc);color:#06203a;cursor:pointer}
+.feat .nav{margin-left:auto;display:flex;gap:6px}
+.feat .nav button,.feat .x{font:600 16px Poppins,sans-serif;width:38px;height:38px;border-radius:10px;border:1px solid light-dark(#0f1d6830,#ffffff30);background:transparent;color:var(--ink);cursor:pointer}
+.feat .x{position:absolute;right:10px;top:10px;width:32px;height:32px;border:0;font-size:20px;line-height:1}
+.feat button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(min-width:601px) and (max-height:640px){.feat{top:96px;max-height:calc(100% - 108px)}}
+.dash{position:fixed;left:50%;bottom:clamp(12px,2.5vw,28px);transform:translateX(-50%);width:min(860px,calc(100% - 24px));background:var(--panel);color:#fefefe;border-radius:18px;padding:14px 18px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 18px;align-items:center;box-shadow:0 18px 40px -18px #0f1d6899;z-index:3}
+.btn{font:600 15px Poppins,sans-serif;height:46px;min-width:142px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--acc);color:#06203a;white-space:nowrap}
+.btn:focus-visible,.chip:focus-visible,.tog:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sls{display:grid;gap:2px}
+.sl{display:grid;grid-template-columns:44px minmax(0,1fr) 84px;align-items:center;gap:8px;font-size:13px}
+.sl label{opacity:.8}.sl span{opacity:.8;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--acc);background:transparent;cursor:pointer}
+.read{display:flex;gap:16px;text-align:right}
+.read div{display:grid}
+.read b{font-size:22px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;opacity:.75;white-space:nowrap}
+.row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #ffffff22;padding-top:10px}
+.tog{font:500 14px Poppins,sans-serif;height:40px;padding:0 14px;border-radius:10px;border:1px solid #ffffff33;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tog::before{content:"";width:10px;height:10px;border-radius:50%;background:#ffffff40}
+.tog[aria-pressed=true]{background:#ffffff14;border-color:var(--acc)}
+.tog[aria-pressed=true]::before{background:var(--acc)}
+.note{margin-left:auto;font-size:13px;opacity:.7;align-self:center}
+@media(max-width:600px){.head h1{font-size:22px}.head p,.note,.read div:last-child{display:none}.views{top:58px;right:0;left:0;padding:0 12px;max-width:none;justify-content:flex-start;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.views::-webkit-scrollbar{display:none}.chip{height:32px;padding:0 11px;font-size:13px;flex:none}.dash{bottom:8px;width:calc(100% - 16px);padding:8px 10px 8px;gap:6px 10px;border-radius:14px;grid-template-columns:auto minmax(0,1fr)}.read{grid-column:1/-1;justify-content:flex-start;order:-1;display:none}.btn{height:38px;min-width:0;padding:0 13px;font-size:14px}.sl{grid-template-columns:36px minmax(0,1fr) 66px;font-size:12px}input[type=range]{height:28px}.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:8px;gap:6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.row::-webkit-scrollbar{display:none}.tog{height:34px;padding:0 11px;font-size:13px;flex:none;white-space:nowrap}.feat{max-height:calc(100% - var(--dashH,200px) - 150px);top:auto;left:12px;right:12px;width:auto;bottom:calc(var(--dashH,200px) + 20px);padding:14px 14px 12px}.feat h2{font-size:17px}.feat p{font-size:14px}.pin{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="poster" id="poster"><img src="poster.webp" alt="Transtak 3000LT 6 bin trailer"><h1>3000LT Bin Trailer</h1><button class="go" id="go">Tap to view in 3D</button></div>
+<div class="stage">
+  <canvas id="c" tabindex="0" aria-label="3D model of the 3000LT bin trailer. Drag to rotate, scroll or pinch to zoom."></canvas>
+  <div class="head"><h1>3000LT Bin Trailer</h1><p>Drag to spin · scroll or pinch to zoom</p></div>
+  <div class="views" role="group" aria-label="Camera views">
+    <button class="chip" data-v="hero" aria-pressed="true">3/4</button><button class="chip" data-v="side">Side</button><button class="chip" data-v="rear">Rear</button><button class="chip" data-v="rams">Rams</button><button class="chip" id="spin" aria-pressed="false">Turntable</button><button class="chip" id="sceneBtn" aria-pressed="false">Paddock</button><button class="chip" id="featBtn" aria-pressed="true">Features</button><button class="chip" id="resetBtn">Reset</button>
+  </div>
+  <div class="pins" id="pins"></div>
+  <div class="load" id="load" hidden>Loading model…</div>
+</div>
+<div class="dash" id="dash">
+  <button class="btn" id="liftBtn">Lower forks</button>
+  <div class="sls">
+    <div class="sl"><label for="lift">Lift</label><input id="lift" type="range" min="0" max="143" step="1" value="71" aria-label="Lift ram"><span id="liftV">ram 0 mm</span></div>
+    <div class="sl"><label for="tilt">Tilt</label><input id="tilt" type="range" min="0" max="200" step="1" value="90" aria-label="Tilt ram"><span id="tiltV">ram 0 mm</span></div>
+  </div>
+  <div class="read"><div><b id="hgt">0 mm</b><span>fork height</span></div><div><b id="ang">0°</b><span>fork angle</span></div></div>
+  <div class="row">
+    <button class="tog" id="tiltBtn" aria-pressed="false">Tilt forks back</button>
+    <button class="tog" id="binBtn" aria-pressed="true">Bins</button>
+    <button class="tog" id="rideBtn" aria-pressed="false">Soft-Ride over a bump</button>
+    <button class="tog" id="workBtn" aria-pressed="false">Work lights</button>
+    <button class="tog" id="roadBtn" aria-pressed="false">Road lights</button>
+    <span class="note" id="note">Lift and tilt rams work separately</span>
+  </div>
+</div>
+<div class="feat" id="feat" role="dialog" aria-modal="false" aria-labelledby="featT"><button class="x" id="featX" aria-label="Close">×</button><div class="k"><b id="featN">1</b><span id="featC">Feature 1 of 8</span></div><h2 id="featT"></h2><div id="featB"></div><div class="acts"><button class="do" id="featDo" hidden></button><div class="nav"><button id="featP" aria-label="Previous feature">‹</button><button id="featNx" aria-label="Next feature">›</button></div></div></div>
+<!-- FEATURE HOTSPOTS: edit the wording here, no rebuild needed. "where" places the pin on the model (don't change unless moving a pin).
+     "do" links a button in the card to one of the viewer's controls, with its label for off and on. -->
+<script type="application/json" id="features">
+[
+ {"where":"forks","title":"Long Tapered Forks","text":["3,700 mm tapered tensile steel forks, designed for maximum strength and bin stability.","Their long, tapered design ensures smooth ground entry, controlled lifting, and reliable transport across all orchard conditions."],"do":"liftBtn"},
+ {"where":"liftRam","title":"6-Bin Lift & Tilt","text":["Engineered to carry the big loads, the 3000LT handles six full bins with ease. Its hydraulic lift and tilt system makes loading and unloading simple and controlled, keeping fruit secure and your harvest running at full pace."],"do":"liftBtn"},
+ {"where":"tiltRam","title":"Load Levelling Tilt","text":["With a 0.5 m lift height and hydraulic fork tilt using 2 x double acting hydraulic rams, the 3000LT can load on uneven ground and level the load in any position, giving growers more flexibility in real-world conditions."],"do":"tiltBtn","doLabel":["Tilt the forks back","Bring the forks back"]},
+ {"where":"accumulator","title":"Soft-Ride Suspension","text":["Transtak’s unique Hydra-Float soft-ride suspension system cushions every bump, protecting your fruit by delivering a smooth, stable ride through uneven headlands & orchard tracks."],"do":"rideBtn","doLabel":["Ride over a bump","Stop"]},
+ {"where":"chassis","title":"Super Strong, Built Tough","text":["When harvest is in full swing, you need gear you can trust. The 3000LT is engineered tough with a bulletproof design: a heavy-duty RHS frame with rolled steel mudguards and reinforced construction for long-term durability."]},
+ {"where":"wheels","title":"Flotation Wheels","text":["High flotation 10/75–15.3 18-ply implement tyres for reduced ground compaction and improved performance."]},
+ {"where":"hitch","title":"Drawbar-Mounted Swivel Hitch","text":["Drawbar-mounted for strength and precision, the swivel hitch provides maximum control when manoeuvring the trailer in tight orchard spaces."]},
+ {"where":"bins","title":"3,000 kg, 6 Bins","text":["Up to 3,000 kg total: 6 x 500 kg bins or 3 x 1,000 kg bins.","Move more fruit with fewer trips: the 3000LT moves 300+ bins in a 9-hour day, depending on orchard conditions."],"do":"binBtn","doLabel":["Take the bins off","Load the bins"]}
+]
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+{
+const qs=new URLSearchParams(location.search);
+// phones get the light mode: no ambient-occlusion pass, pixel ratio 1.5. ?hq or ?lite force either.
+const LITE=qs.has('lite')||(!qs.has('hq')&&(matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700));
+const poster=document.getElementById('poster');
+let started=false;
+async function start(){
+  if(started) return; started=true; poster.classList.add('gone');
+  const load=document.getElementById('load'); load.hidden=false;
+  try{
+    const [THREE,{OrbitControls},{GLTFLoader},{RoomEnvironment},{MeshoptDecoder}]=await Promise.all([import('three'),
+      import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/environments/RoomEnvironment.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+    const post=LITE?null:await Promise.all([import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),
+      import('three/addons/postprocessing/GTAOPass.js'),import('three/addons/postprocessing/OutputPass.js')]).catch(()=>null);
+    init(THREE,OrbitControls,GLTFLoader,RoomEnvironment,MeshoptDecoder,post);
+  }catch(e){load.textContent='Could not load the 3D viewer'}
+}
+document.getElementById('go').addEventListener('click',start);
+if(qs.has('autoload')) start();
+
+function init(THREE,OrbitControls,GLTFLoader,RoomEnvironment,MeshoptDecoder,post){
+let frames=60,visible=true;
+// ---- 3000LT linkage from the CAD (metres; X toward the rear, Y up, Z across; origin = front pivot tube) ----
+// The wheel frame rolls on the axle. The fork frame hinges on the frame's front tube.
+// The drawbar hinges on the fork frame, just ahead of the front tube.
+// Lift ram: frame -> top of the fork arch.  Tilt ram: fork frame -> drawbar.  Hitch held at tractor height.
+const KIN=(()=>{
+const P=(x,y)=>({x,y});
+const add=(a,b)=>P(a.x+b.x,a.y+b.y), sub=(a,b)=>P(a.x-b.x,a.y-b.y), len=a=>Math.hypot(a.x,a.y);
+const rot=(p,a)=>{const c=Math.cos(a),s=Math.sin(a);return P(p.x*c-p.y*s,p.x*s+p.y*c)};
+const C={
+  A:P(2.75,0), G:-0.390,                 // axle centre; ground (10/75-15.3 tyre, 780 mm)
+  LB:P(0.810,-0.001), LT:P(0.7769,0.5894), // lift ram pins: frame cross-member, fork arch
+  TB:P(-0.0391,0.3018), TR:P(-0.5277,0.1176), // tilt ram pins: fork frame, drawbar ears
+  DP:P(-0.1391,-0.0161),                  // drawbar pivot on the fork frame
+  HP:P(-1.12,0.046), hitchY:0.046,         // hitch tongue, held at its CAD height (436 mm)
+  FB:P(2.75,0.1073),                      // underside of the forks at the axle (CAD pose)
+  FS:Math.atan(0.09615),                  // fork top slope in the CAD pose (5.5 deg)
+  liftMin:0.448, liftMax:0.5914,          // lift ram pin-to-pin: forks on the ground .. CAD pose (full lift)
+  tiltMin:0.4625, tiltMax:0.6625,         // tilt ram pin-to-pin, 200 mm stroke
+  hull:{forks:null,frame:null}
+};
+const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
+// angle to turn point m about the origin so it sits at distance L from fixed point f (branch nearest 0)
+function hinge(f,m,L){const r=len(m),d=len(f),k=(r*r+d*d-L*L)/(2*r*d);if(k<-1||k>1)return null;
+  const t0=Math.atan2(m.y,m.x),tf=Math.atan2(f.y,f.x),ac=Math.acos(k),a1=wrap(tf+ac-t0),a2=wrap(tf-ac-t0);
+  return Math.abs(a1)<Math.abs(a2)?a1:a2}
+const wFrame=(p,b,h)=>add(P(C.A.x,C.A.y+h),rot(sub(p,C.A),b));
+const wFork=(p,g,b,h)=>wFrame(rot(p,g),b,h);
+const wDraw=(p,a,g,b,h)=>wFork(add(C.DP,rot(sub(p,C.DP),a)),g,b,h);
+// frame pitch b that keeps the hitch at tractor height; fixed fork angle g relative to the frame,
+// or (soft=true) fixed fork angle in the world, the lift ram giving on its accumulator
+function pitch(a,g,h,soft){const f=b=>wDraw(C.HP,a,soft?g-b:g,b,h).y-C.hitchY;
+  let lo=-0.6,hi=0.6,flo=f(lo);if(flo*f(hi)>0)return null;
+  for(let i=0;i<50;i++){const m=(lo+hi)/2,fm=f(m);if(flo*fm<=0)hi=m;else{lo=m;flo=fm}}return (lo+hi)/2}
+const lowest=(pts,fn)=>{let m=1e9;for(const p of pts){const y=fn(p).y;if(y<m)m=y}return m};
+// full pose from the two ram lengths (pin to pin, metres)
+function solve(le,te,h=0,soft=0){
+  const a=hinge(sub(C.TB,C.DP),sub(C.TR,C.DP),te); if(a===null) return null;
+  let g=hinge(C.LB,C.LT,le); if(g===null) return null;
+  let b=pitch(a,g,h); if(b===null) return null;
+  if(soft&&h>0.0005){ // Soft-Ride: the forks pitch only a third as much as a rigid trailer would
+    const r=solve(le,te,0); const phi=r.b+r.g+(b+g-r.b-r.g)*(1-soft);
+    const b2=pitch(a,phi,h,true); if(b2!==null){b=b2;g=phi-b2}}
+  // forks resting on the ground: they can't go lower, the lift ram just stops closing
+  if(lowest(C.hull.forks,p=>wFork(p,g,b,h))<C.G){let lo=g,hi=g+0.5;
+    for(let i=0;i<40;i++){const m=(lo+hi)/2,bb=pitch(a,m,h);lowest(C.hull.forks,p=>wFork(p,m,bb,h))<C.G?lo=m:hi=m}
+    g=hi;b=pitch(a,g,h)}
+  const fb=wFork(C.FB,g,b,h);
+  return {a,b,g,h,height:fb.y-C.G,angle:b+g+C.FS,frameLow:lowest(C.hull.frame,p=>wFrame(p,b,h))};
+}
+// tilt ram length that sets the forks level at a given lift ram length
+function levelTilt(le){let lo=C.tiltMin,hi=C.tiltMax;for(let i=0;i<40;i++){const m=(lo+hi)/2,s=solve(le,m);(s&&s.angle>0)?lo=m:hi=m}return (lo+hi)/2}
+// lift ram length for a fork height (underside at the axle) with the forks level
+function liftFor(H){let lo=C.liftMin,hi=C.liftMax;for(let i=0;i<40;i++){const m=(lo+hi)/2,s=solve(m,levelTilt(m));s.height<H?lo=m:hi=m}return (lo+hi)/2}
+// rigid transforms (angle th, point p0 -> p1) of every body for a pose
+function bodies(s){const {a,b,g,h}=s,O=P(0,0);
+  const lb=wFrame(C.LB,b,h),lt=wFork(C.LT,g,b,h),tb=wFork(C.TB,g,b,h),tr=wDraw(C.TR,a,g,b,h);
+  const dl=Math.atan2(lt.y-lb.y,lt.x-lb.x)-Math.atan2(C.LT.y-C.LB.y,C.LT.x-C.LB.x);
+  const dt=Math.atan2(tr.y-tb.y,tr.x-tb.x)-Math.atan2(C.TR.y-C.TB.y,C.TR.x-C.TB.x);
+  return {frame:[b,C.A,P(C.A.x,C.A.y+h)],wheels:[0,C.A,P(C.A.x,C.A.y+h)],
+    forks:[b+g,O,wFrame(O,b,h)],bins:[b+g,O,wFrame(O,b,h)],drawbar:[b+g+a,C.DP,wFork(C.DP,g,b,h)],
+    liftBarrel:[dl,C.LB,lb],liftRod:[dl,C.LT,lt],tiltBarrel:[dt,C.TB,tb],tiltRod:[dt,C.TR,tr],
+    lift:len(sub(lt,lb)),tilt:len(sub(tr,tb))}}
+return {C,P,solve,levelTilt,liftFor,bodies,wFrame,wFork,wDraw};
+})();
+
+const {C}=KIN, A=C.A, G=C.G;
+// side-view outlines of the fork frame and wheel frame, for ground contact
+C.hull.forks=[[4.482,0.346],[0.808,0.752],[0.709,0.741],[0.664,0.73],[0.664,0.73],[-0.071,0.337],[-0.075,0.334],[-0.078,0.331],[-0.08,0.327],[-0.183,-0.007],[-0.184,-0.018],[-0.184,-0.018],[-0.184,-0.018],[-0.182,-0.029],[-0.178,-0.038],[-0.172,-0.047],[-0.164,-0.054],[-0.021,-0.134],[-0.014,-0.135],[0.245,-0.143],[0.246,-0.143],[0.247,-0.143],[0.247,-0.143],[0.436,-0.125],[2.595,0.091],[2.595,0.091],[2.595,0.091],[2.595,0.091],[4.384,0.285],[4.481,0.296],[4.583,0.307],[4.583,0.307],[4.583,0.315],[4.582,0.32],[4.578,0.322],[4.497,0.343],[4.485,0.346]].map(([x,y])=>KIN.P(x,y));
+C.hull.frame=[[3.597,-0.075],[3.597,0.075],[3.093,0.346],[3.092,0.347],[2.876,0.421],[2.868,0.424],[2.868,0.424],[2.826,0.433],[2.82,0.434],[2.82,0.434],[2.776,0.439],[2.771,0.44],[2.771,0.44],[2.724,0.439],[2.721,0.439],[0.57,0.255],[0.563,0.254],[-0.0,0.075],[-0.031,0.064],[-0.033,0.062],[-0.045,0.054],[-0.047,0.053],[-0.057,0.042],[-0.058,0.04],[-0.065,0.027],[-0.066,0.025],[-0.07,0.011],[-0.07,0.009],[-0.07,-0.006],[-0.07,-0.009],[-0.067,-0.023],[-0.066,-0.025],[-0.059,-0.038],[-0.058,-0.04],[-0.049,-0.051],[-0.047,-0.053],[-0.035,-0.061],[-0.033,-0.062],[-0.019,-0.068],[0.0,-0.075],[2.746,-0.125],[2.754,-0.125]].map(([x,y])=>KIN.P(x,y));
+const TRAVEL=KIN.liftFor(0.25), TRAVEL_T=KIN.levelTilt(TRAVEL);
+const POSE={pick:[C.liftMin,KIN.levelTilt(C.liftMin)],travel:[TRAVEL,TRAVEL_T],full:[C.liftMax,KIN.levelTilt(C.liftMax)]};
+
+const cv=document.getElementById('c'), dashEl=document.getElementById('dash'), loadEl=document.getElementById('load');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:!LITE||devicePixelRatio<2,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,LITE?1.5:2));
+R.toneMapping=THREE.NeutralToneMapping;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,1,0.05,600);
+const ctl=new OrbitControls(cam,cv);
+ctl.enableDamping=true; ctl.minDistance=1.6; ctl.maxDistance=40; ctl.maxPolarAngle=Math.PI*0.495; ctl.autoRotateSpeed=1.1;
+const centre=new THREE.Vector3(1.7,0.1,0); ctl.target.copy(centre);
+
+// lighting: image-based studio light plus a key light, no real-time shadow maps
+const pm=new THREE.PMREMGenerator(R); scene.environment=pm.fromScene(new RoomEnvironment(),0.03).texture; pm.dispose();
+const key=new THREE.DirectionalLight(0xfff3e0,2.2); key.position.set(-6,9,7); scene.add(key);
+const hemi=new THREE.HemisphereLight(0xcfe3ff,0x8a8f7a,0.4); scene.add(hemi);
+
+// ground: studio floor or a textured paddock disc, with a soft baked contact shadow under the trailer
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const floorMat=new THREE.MeshBasicMaterial({color:0xe9ecf2,toneMapped:false});
+const floor=new THREE.Mesh(new THREE.CircleGeometry(60,64),floorMat); floor.rotation.x=-Math.PI/2; floor.position.y=G-0.002; scene.add(floor);
+const grass=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#7d9a49';x.fillRect(0,0,w,h);for(let i=0;i<5000;i++){x.fillStyle=`hsl(${72+Math.random()*20},${30+Math.random()*20}%,${30+Math.random()*24}%)`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,2+Math.random()*4)}});
+grass.wrapS=grass.wrapT=THREE.RepeatWrapping; grass.repeat.set(90,90); grass.anisotropy=4;
+const field=new THREE.Mesh(new THREE.CircleGeometry(160,64),new THREE.MeshStandardMaterial({map:grass,roughness:1})); field.rotation.x=-Math.PI/2; field.position.set(1.7,G-0.003,0); scene.add(field);
+const shadowTex=canvasTex(256,128,(x,w,h)=>{x.filter='blur(14px)';x.fillStyle='rgba(0,0,0,0.55)';x.beginPath();x.roundRect(30,30,w-60,h-60,20);x.fill()});
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(6.6,2.9),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:0.55}));
+shadow.rotation.x=-Math.PI/2; shadow.position.set(1.65,G+0.002,0); shadow.renderOrder=1; scene.add(shadow);
+let mode=qs.get('scene')==='paddock'?'paddock':'studio';
+const dark=()=>document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+function applyScene(){
+  const pad=mode==='paddock'; field.visible=pad; floor.visible=!pad;
+  if(pad){scene.background=new THREE.Color(0xcfe2f0);scene.fog=new THREE.Fog(0xcfe2f0,40,150);scene.environmentIntensity=0.85;hemi.intensity=0.6}
+  else{const c=new THREE.Color(dark()?0x0d1330:0xe9ecf2);scene.background=c;floorMat.color.copy(c);scene.fog=null;scene.environmentIntensity=0.9;hemi.intensity=0.35}
+  document.getElementById('sceneBtn').textContent=pad?'Studio':'Paddock'; wake();
+}
+
+// materials: B11 Rich Blue paint and studio finishes
+const MAT={
+  paint:new THREE.MeshPhysicalMaterial({color:0x1b2c9c,roughness:0.34,metalness:0.08,clearcoat:0.9,clearcoatRoughness:0.08}),
+  chrome:new THREE.MeshStandardMaterial({color:0xe9edf2,metalness:1,roughness:0.12}),
+  rubber:new THREE.MeshStandardMaterial({color:0x1e1e1f,roughness:0.82,metalness:0}),
+  rim:new THREE.MeshStandardMaterial({color:0x8a8f95,roughness:0.5,metalness:0.4}),
+  zinc:new THREE.MeshStandardMaterial({color:0xb7bcc2,roughness:0.35,metalness:0.9}),
+  nylon:new THREE.MeshStandardMaterial({color:0xece8dc,roughness:0.55}),
+  bin:new THREE.MeshStandardMaterial({color:0xc3c7cc,roughness:0.62,metalness:0}),
+  lens:new THREE.MeshPhysicalMaterial({color:0xb01818,roughness:0.15,metalness:0,clearcoat:1,emissive:0xff2a14,emissiveIntensity:0.04}),
+  amber:new THREE.MeshPhysicalMaterial({color:0xd8820e,roughness:0.15,metalness:0,clearcoat:1,emissive:0xff9a10,emissiveIntensity:0.04}),
+  wled:new THREE.MeshPhysicalMaterial({color:0xd6dde2,roughness:0.12,metalness:0,clearcoat:1,emissive:0xf4f8ff,emissiveIntensity:0}),
+  black:new THREE.MeshStandardMaterial({color:0x19191c,roughness:0.55,metalness:0.1})
+};
+MAT.ram=MAT.paint;
+const timber=new THREE.MeshStandardMaterial({color:0x9a6b3f,roughness:0.85});
+const BODIES=['frame','forks','drawbar','wheels','bins','liftBarrel','liftRod','tiltBarrel','tiltRod'];
+let N={}, root=null, blocks=[], LAMPS=[];
+
+// ---- side decals ----
+const FONT='Poppins, "Arial Narrow", Arial, sans-serif';
+function sideDecal(flip){return canvasTex(2048,192,(x)=>{
+  if(flip){x.translate(2048,0);x.scale(-1,1)}
+  x.fillStyle='#16206e';x.beginPath();x.moveTo(0,10);x.lineTo(1880,10);x.lineTo(1770,182);x.lineTo(0,182);x.fill();
+  x.fillStyle='#3d55c9';x.beginPath();x.moveTo(1880,10);x.lineTo(1940,10);x.lineTo(1830,182);x.lineTo(1770,182);x.fill();
+  if(flip)x.setTransform(1,0,0,1,0,0);
+  const ox=flip?360:60;x.fillStyle='#fff';x.font=`italic 700 128px ${FONT}`;x.fillText('TRANSTAK',ox,148);
+  const w=x.measureText('TRANSTAK').width;x.font=`500 34px ${FONT}`;x.fillText('®',ox+w+6,62);
+  x.font=`italic 600 76px ${FONT}`;x.fillText('3000LT',ox+w+56,148)})}
+let decals=[];
+function addDecals(){
+  decals.forEach(d=>d.parent&&d.parent.remove(d));decals=[];
+  const g=new THREE.PlaneGeometry(1.36,0.1275);
+  [[0.7512,0,false],[-0.7512,Math.PI,true]].forEach(([z,r,f])=>{const t=sideDecal(f);t.anisotropy=8;
+    const d=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:0.4,transparent:true,polygonOffset:true,polygonOffsetFactor:-4}));
+    d.position.set(1.32,0,z);d.rotation.y=r;N.frame.add(d);decals.push(d)});
+  wake();
+}
+
+// ---- lights: tail lamp on the bracket at the rear of each mudguard, LED work light above ----
+const GT=canvasTex(128,128,(x)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.25,'rgba(255,255,255,0.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
+function addLights(){
+  for(const s of [1,-1]){
+    const z=s*0.95;
+    const sp=new THREE.SpotLight(0xf2f6ff,0,16,0.55,0.6,1.4); sp.position.set(3.111,0.430,z); sp.target.position.set(7.5,G,z*1.6);
+    N.frame.add(sp,sp.target); LAMPS.push({kind:'work',light:sp});
+    const mk=(col,x,y,zz,sz,kind)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:GT,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));
+      m.position.set(x,y,zz);m.scale.setScalar(sz);m.visible=false;m.raycast=()=>{};N.frame.add(m);LAMPS.push({kind,sprite:m})};
+    mk(0xffffff,3.116,0.430,z,0.42,'work');
+    mk(0xff2a14,3.141,0.310,z-s*0.035,0.2,'tail');   // red tail: inboard half
+    mk(0xffa21a,3.141,0.310,z+s*0.035,0.24,'ind');   // amber indicator: outboard half
+  }
+}
+let lastFlash=null;
+function lampTick(t){
+  const flash=S.road&&(t%0.7)<0.38;   // about 1.4 flashes a second
+  if(flash===lastFlash&&!lampDirty) return false; lastFlash=flash; lampDirty=false;
+  MAT.wled.emissiveIntensity=S.work?2.4:0;
+  MAT.lens.emissiveIntensity=S.road?1.6:0.04;
+  MAT.amber.emissiveIntensity=flash?2.2:0.04;
+  for(const L of LAMPS){
+    if(L.light){L.light.intensity=S.work?28:0;continue}
+    L.sprite.material.opacity=L.kind==='work'?(S.work?0.9:0):L.kind==='tail'?(S.road?0.85:0):(flash?1:0);
+    L.sprite.visible=L.sprite.material.opacity>0;   // glows hidden while their light is off
+  }
+  return true;
+}
+let lampDirty=true;
+
+// ---- state: each control drives one thing ----
+const S={le:POSE.travel[0],te:POSE.travel[1],leGoal:null,teGoal:null,teBack:null,h:0,t:0,clock:0,rideOn:false,work:false,road:false,bins:qs.get('bins')!=='0'};
+if(qs.get('pose')&&POSE[qs.get('pose')]) [S.le,S.te]=POSE[qs.get('pose')];
+const $=id=>document.getElementById(id);
+const liftBtn=$('liftBtn'),tiltBtn=$('tiltBtn'),binBtn=$('binBtn'),rideBtn=$('rideBtn'),workBtn=$('workBtn'),roadBtn=$('roadBtn');
+const lift=$('lift'),tilt=$('tilt'),liftV=$('liftV'),tiltV=$('tiltV'),hgt=$('hgt'),ang=$('ang'),note=$('note');
+lift.max=Math.round((C.liftMax-C.liftMin)*1000); tilt.max=Math.round((C.tiltMax-C.tiltMin)*1000);
+const setP=(b,on)=>b.setAttribute('aria-pressed',on);
+const isOn=b=>b.getAttribute('aria-pressed')==='true';
+// main button: lift ram only. Lowers the forks to the ground, then raises them to full lift (0.5 m).
+liftBtn.addEventListener('click',()=>{S.leGoal=S.le>C.liftMin+0.002?C.liftMin:C.liftMax;wake()});
+// tilt ram only: tilt the forks right back, then return to where they were
+tiltBtn.addEventListener('click',()=>{if(!isOn(tiltBtn)){S.teBack=S.te;S.teGoal=C.tiltMin;setP(tiltBtn,true)}else{S.teGoal=S.teBack??TRAVEL_T;setP(tiltBtn,false)}wake()});
+lift.addEventListener('input',()=>{S.leGoal=null;S.le=C.liftMin+lift.value/1000;wake()});
+tilt.addEventListener('input',()=>{S.teGoal=null;S.te=C.tiltMin+tilt.value/1000;setP(tiltBtn,false);wake()});
+binBtn.addEventListener('click',()=>{S.bins=!S.bins;setP(binBtn,S.bins);if(N.bins)N.bins.visible=S.bins;wake()});
+rideBtn.addEventListener('click',()=>{S.rideOn=!S.rideOn;setP(rideBtn,S.rideOn);wake()});
+workBtn.addEventListener('click',()=>{S.work=!S.work;setP(workBtn,S.work);lampDirty=true;wake()});
+roadBtn.addEventListener('click',()=>{S.road=!S.road;setP(roadBtn,S.road);lampDirty=true;wake()});
+setP(binBtn,S.bins);
+// one action per tap: ignore a second tap on the same button within 350 ms
+const lastTap=new WeakMap();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!e.isTrusted)return;const t=e.timeStamp||performance.now();if(t-(lastTap.get(b)||0)<350){e.stopImmediatePropagation();e.preventDefault();return}lastTap.set(b,t)},true);
+
+const M4=()=>new THREE.Matrix4();
+function place(o,[th,p0,p1]){o.matrix.makeTranslation(p1.x,p1.y,0).multiply(M4().makeRotationZ(th)).multiply(M4().makeTranslation(-p0.x,-p0.y,0));o.matrixWorldNeedsUpdate=true}
+let last=null;
+function pose(){
+  if(!N.frame) return;
+  const s=KIN.solve(S.le,S.te,S.h,S.h>0.0005?0.65:0)||last; if(!s) return; last=s;
+  const B=KIN.bodies(s);
+  for(const k of BODIES) place(N[k],B[k]);
+  blocks.forEach(k=>{k.visible=s.h>0.003;k.scale.y=Math.max(0.001,s.h);k.position.y=G+s.h/2});
+  liftV.textContent=`ram ${Math.max(0,Math.round((B.lift-C.liftMin)*1000))} mm`;
+  tiltV.textContent=`ram ${Math.round((B.tilt-C.tiltMin)*1000)} mm`;
+  hgt.textContent=Math.max(0,Math.round(s.height*1000)).toLocaleString()+' mm';
+  const d=THREE.MathUtils.radToDeg(s.angle); ang.textContent=(Math.abs(d)<0.5?'0':d.toFixed(Math.abs(d)<10?1:0))+'°';
+  liftBtn.textContent=S.le>C.liftMin+0.002&&!(S.leGoal===C.liftMax)?'Lower forks':'Raise forks';
+  note.textContent=S.rideOn?'Accumulator lets the lift ram give, so the load rides the bump':
+    S.work&&S.road?'Work lights and road lights on':S.work?'LED work lights on, lighting the bins behind':S.road?'Tail lights on, indicators flashing':
+    s.height<0.03?'Forks flat on the ground: back under the bins':
+    Math.abs(d)>=0.5?'Tilt pitches the whole trailer on its axle':
+    s.height>0.48?'Full lift: forks 0.5 m off the ground':'Lift and tilt rams work separately';
+}
+
+// ---- hotspots ----
+const WHERE={forks:['forks',[4.45,0.33,0.31],[3.0,1.5,2.6]],liftRam:['liftRod',[0.79,0.45,0],[-1.7,1.5,2.7]],tiltRam:['tiltBarrel',[-0.25,0.28,0],[-2.2,1.3,2.2]],
+  accumulator:['frame',[0.47,0.15,0],[-1.9,1.4,2.4]],chassis:['frame',[1.4,0.08,0.76],[-1.6,1.6,4.2]],wheels:['wheels',[2.75,0,1.06],[-1.4,0.9,4.4]],
+  hitch:['drawbar',[-1.12,0.1,0],[-2.6,1.4,3.0]],bins:['bins',[2.75,1.75,0],[-3.6,2.6,4.0]]};
+let FEATS=[]; try{FEATS=JSON.parse($('features').textContent).filter(f=>WHERE[f.where])}catch(e){}
+const pinsEl=$('pins'),featEl=$('feat');
+let featOn=qs.get('feats')!=='0',curF=-1;
+setP($('featBtn'),featOn);
+function attachFeats(){
+  pinsEl.innerHTML='';
+  FEATS.forEach((f,i)=>{const b=document.createElement('button');b.className='pin';b.textContent=i+1;b.setAttribute('aria-label',`Feature ${i+1}: ${f.title}`);b.setAttribute('aria-expanded','false');
+    b.addEventListener('click',()=>showFeat(i));pinsEl.appendChild(b);f.el=b;
+    const [node,p]=WHERE[f.where];const o=new THREE.Object3D();o.position.set(...p);N[node].add(o);f.obj=o});
+}
+function doLabel(f){const b=$(f.do);if(!b)return '';if(f.do==='liftBtn')return b.textContent;const on=isOn(b);return (f.doLabel||[b.textContent,b.textContent])[on?1:0]}
+function showFeat(i){
+  curF=i;const f=FEATS[i];
+  FEATS.forEach((g,k)=>g.el.setAttribute('aria-expanded',k===i));
+  $('featN').textContent=i+1;$('featC').textContent=`Feature ${i+1} of ${FEATS.length}`;$('featT').textContent=f.title;
+  const body=$('featB');body.textContent='';(Array.isArray(f.text)?f.text:[f.text]).forEach(t=>{const p=document.createElement('p');p.textContent=t;body.appendChild(p)});
+  const d=$('featDo');d.hidden=!f.do;if(f.do)d.textContent=doLabel(f);
+  featEl.classList.add('open');
+  root.updateMatrixWorld(true);const w=f.obj.getWorldPosition(new THREE.Vector3());
+  goTo(w.clone().add(new THREE.Vector3(...WHERE[f.where][2])),w);
+}
+function closeFeat(){curF=-1;featEl.classList.remove('open');FEATS.forEach(g=>g.el&&g.el.setAttribute('aria-expanded','false'))}
+$('featDo').addEventListener('click',()=>{const f=FEATS[curF];if(!f)return;const b=$(f.do);if(b&&!b.disabled){b.click();setTimeout(()=>{if(curF>=0)$('featDo').textContent=doLabel(f)},30)}});
+$('featX').addEventListener('click',()=>{closeFeat();goView('hero')});
+$('featP').addEventListener('click',()=>showFeat((curF+FEATS.length-1)%FEATS.length));
+$('featNx').addEventListener('click',()=>showFeat((curF+1)%FEATS.length));
+$('featBtn').addEventListener('click',e=>{featOn=!featOn;setP(e.currentTarget,featOn);if(!featOn)closeFeat();wake()});
+const ray=new THREE.Raycaster(),_w=new THREE.Vector3();let spotTick=0;
+function placePins(){
+  if(!root||!FEATS.length||!FEATS[0].obj) return;
+  const w=cv.clientWidth,h=cv.clientHeight,check=(spotTick++%10)===0;
+  FEATS.forEach(f=>{
+    const off=!featOn||(f.where==='bins'&&!S.bins);f.el.classList.toggle('off',off);if(off)return;
+    f.obj.getWorldPosition(_w);const p=_w.clone().project(cam);
+    if(p.z>1||Math.abs(p.x)>1.02||Math.abs(p.y)>1.02){f.el.classList.add('off');return}
+    f.el.style.transform=`translate(${(p.x*.5+.5)*w}px,${(-p.y*.5+.5)*h}px)`;
+    if(check){const dir=_w.clone().sub(cam.position),dist=dir.length();ray.set(cam.position,dir.normalize());ray.camera=cam;ray.far=dist-0.06;
+      f.el.classList.toggle('dim',ray.intersectObject(root,true).some(x=>x.object.visible&&!x.object.isSprite))}
+  });
+}
+
+// ---- camera views ----
+const VIEWS={hero:[-6.2,1.5,7.0],side:[0,0.2,10.6],rear:[9.6,0.9,2.6],rams:[-2.4,1.4,3.0]};
+let fly=null;
+function goView(k,instant){
+  document.querySelectorAll('[data-v]').forEach(b=>setP(b,b.dataset.v===k));
+  const fit=Math.max(1,(cam.aspect<1?0.9:1.6)/Math.min(1.6,cam.aspect))*(cam.view?cam.view.fullHeight/cam.view.height:1)**0.85;
+  const tg=k==='rams'?new THREE.Vector3(0.35,0.2,0):centre.clone();
+  const to=new THREE.Vector3(...VIEWS[k]).multiplyScalar(k==='rams'?fit**0.6:fit).add(tg);
+  if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches){cam.position.copy(to);ctl.target.copy(tg);fly=null;wake();return}
+  fly={from:cam.position.clone(),to,tf:ctl.target.clone(),tt:tg,t:0};wake();
+}
+function goTo(pos,tgt){
+  document.querySelectorAll('[data-v]').forEach(b=>setP(b,false));
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){cam.position.copy(pos);ctl.target.copy(tgt);fly=null;wake();return}
+  fly={from:cam.position.clone(),to:pos,tf:ctl.target.clone(),tt:tgt,t:0};wake();
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.v)));
+const spin=$('spin');
+spin.addEventListener('click',()=>{ctl.autoRotate=!ctl.autoRotate;setP(spin,ctl.autoRotate);wake()});
+ctl.addEventListener('start',()=>{fly=null;document.querySelectorAll('[data-v]').forEach(b=>setP(b,false))});
+$('sceneBtn').addEventListener('click',()=>{mode=mode==='paddock'?'studio':'paddock';applyScene()});
+new MutationObserver(applyScene).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// Reset: every part, toggle and the camera back to the start
+$('resetBtn').addEventListener('click',()=>{
+  S.leGoal=POSE.travel[0];S.teGoal=POSE.travel[1];S.teBack=null;setP(tiltBtn,false);
+  S.rideOn=false;setP(rideBtn,false);S.work=false;setP(workBtn,false);S.road=false;setP(roadBtn,false);lampDirty=true;
+  S.bins=true;setP(binBtn,true);if(N.bins)N.bins.visible=true;
+  ctl.autoRotate=false;setP(spin,false);closeFeat();goView('hero');
+});
+
+// ---- rendering: draws only while something moves; ambient occlusion on desktop only ----
+let comp=null;
+if(post){try{const [{EffectComposer},{RenderPass},{GTAOPass},{OutputPass}]=post;
+  comp=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));
+  comp.addPass(new RenderPass(scene,cam));
+  const ao=new GTAOPass(scene,cam,1,1);ao.updateGtaoMaterial({radius:0.3,distanceExponent:1.5,thickness:1.2,scale:1.1,samples:12});ao.blendIntensity=0.85;
+  // lamp glows are flat sprites: keep them out of the ambient-occlusion pass
+  const aoRender=ao.render.bind(ao);ao.render=(...r)=>{const v=LAMPS.filter(L=>L.sprite&&L.sprite.visible);v.forEach(L=>L.sprite.visible=false);aoRender(...r);v.forEach(L=>L.sprite.visible=true)};
+  comp.addPass(ao);comp.addPass(new OutputPass())}catch(e){comp=null}}
+function resize(){const w=cv.clientWidth,h=cv.clientHeight,dh=dashEl.offsetHeight,d=Math.min(h*0.45,dh+16);R.setSize(w,h,false);comp&&comp.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h+d,0,d,w,h);cam.updateProjectionMatrix();document.documentElement.style.setProperty('--dashH',dh+'px');wake()}
+new ResizeObserver(resize).observe(cv);new ResizeObserver(resize).observe(dashEl);resize();
+function wake(n=40){frames=Math.max(frames,n)}
+['pointerdown','pointermove','wheel','keydown','input'].forEach(e=>addEventListener(e,()=>wake(),{passive:true,capture:true}));
+new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)wake()}).observe(cv);
+document.addEventListener('visibilitychange',()=>wake());
+
+function step(dt){
+  let moving=false;
+  const mv=(v,t,sp)=>{const d=t-v;return Math.abs(d)<=sp?t:v+Math.sign(d)*sp};
+  if(S.leGoal!==null){S.le=mv(S.le,S.leGoal,dt*0.03);moving=true;if(S.le===S.leGoal)S.leGoal=null}
+  if(S.teGoal!==null){S.te=mv(S.te,S.teGoal,dt*0.04);moving=true;if(S.te===S.teGoal)S.teGoal=null}
+  // a button is locked while its own part is moving
+  liftBtn.disabled=S.leGoal!==null; tiltBtn.disabled=S.teGoal!==null;
+  lift.value=Math.round((S.le-C.liftMin)*1000); tilt.value=Math.round((S.te-C.tiltMin)*1000);
+  if(S.rideOn)S.t+=dt; const bump=S.rideOn?0.07*Math.max(0,Math.sin(S.t*1.5))**2:0;
+  const h0=S.h; S.h+=(bump-S.h)*Math.min(1,dt*10); if(Math.abs(S.h)<1e-5&&!S.rideOn)S.h=0;
+  if(S.rideOn||Math.abs(S.h-h0)>1e-6) moving=true;
+  S.clock+=dt; if(lampTick(S.clock)) moving=true;
+  if(moving){pose();wake(2)}
+}
+let prev=performance.now();
+R.setAnimationLoop(now=>{
+  const dt=Math.min(0.05,(now-prev)/1000);prev=now;
+  if(document.hidden||!visible||!root) return;
+  step(dt);
+  if(fly){fly.t=Math.min(1,fly.t+dt*1.3);const k=1-Math.pow(1-fly.t,3);cam.position.lerpVectors(fly.from,fly.to,k);ctl.target.lerpVectors(fly.tf,fly.tt,k);if(fly.t>=1)fly=null;wake(2)}
+  if(ctl.update()) wake(2);
+  if(frames>0){frames--;comp?comp.render():R.render(scene,cam);placePins()}
+});
+// test hook (harmless on the live page): render one frame at a given state
+window.__viewer={scene,floorMat,shadow,S,KIN,N:()=>N,render:()=>{pose();comp?comp.render():R.render(scene,cam);placePins()},cam,ctl,THREE,applyScene,setMode:m=>{mode=m;applyScene()},LITE};
+
+// ---- model ----
+const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+loader.load('model.glb',gl=>{
+  root=gl.scene;
+  root.traverse(o=>{if(o.isMesh){const k=o.material&&o.material.name;if(MAT[k])o.material=MAT[k];o.material.side=THREE.DoubleSide}});
+  scene.add(root);
+  for(const k of BODIES){N[k]=root.getObjectByName(k);N[k].matrixAutoUpdate=false}
+  N.bins.visible=S.bins;
+  addLights(); attachFeats();
+  for(const s of [1,-1]){const b=new THREE.Mesh(new THREE.BoxGeometry(0.42,1,0.3),timber);b.visible=false;b.position.set(A.x,0,s*0.9075);scene.add(b);blocks.push(b)}
+  document.fonts.load('italic 700 40px Poppins').catch(()=>{}).finally(addDecals);
+  applyScene(); pose(); goView(VIEWS[qs.get('view')]?qs.get('view'):'hero',true);
+  loadEl.style.opacity=0; window.__ready=true; wake(90);
+},undefined,()=>{loadEl.textContent='Could not load the model'});
+}
+}
+</script>
+</body>
+</html>
