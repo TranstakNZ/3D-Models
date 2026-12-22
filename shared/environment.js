@@ -8,6 +8,7 @@
  *   const env = createEnvironment(THREE, { renderer, scene, camera, controls });
  *   // once the model is in the scene, at rest:
  *   env.fit(model);              // ground, shadows and camera start scale to the model's size
+ *                                // (env.fit(model, { front: -1 }) when the drawbar points along -x)
  *   env.bakeShadow(model);       // soft ground shadow (light mode)
  *   env.startCamera();           // put the camera at the 3/4 start view
  *
@@ -81,25 +82,27 @@ export function createEnvironment( THREE, opts = {} ) {
 
 	// size and position of the current model (set by fit)
 	const centre = new THREE.Vector3( 1.1, 0.75, 0 );
-	let scale = 1, groundY = 0;
+	let scale = 1, groundY = 0, front = opts.front === - 1 ? - 1 : 1;   // front: +1 = drawbar toward +x (tippers), -1 = toward -x
 	setGround( - 0.75 );
 
 	function setGround( y ) {
 
 		groundY = y;
-		turf.position.set( centre.x - 1.1, y, 0 ); floor.position.y = y - 0.002; shadowCatcher.position.y = y;
+		turf.position.set( centre.x - 1.1 * front, y, 0 ); floor.position.y = y - 0.002; shadowCatcher.position.y = y;
 
 	}
 
 	/** Scale ground, shadows and camera start to a model (call with the model in the scene, at rest).
-	 *  groundY: tyre contact height if known (default: the model's lowest point). */
+	 *  groundY: tyre contact height if known (default: the model's lowest point).
+	 *  front: -1 if the drawbar points along -x (default +1, as the tippers). */
 	function fit( object, o = {} ) {
 
+		if ( o.front !== undefined ) front = o.front === - 1 ? - 1 : 1;
 		object.updateMatrixWorld( true );
 		const box = new THREE.Box3().setFromObject( object ), size = box.getSize( new THREE.Vector3() );
 		const length = Math.max( size.x, size.z );
 		scale = length / 5.6;                                   // 1.0 = 8 t tip trailer
-		centre.set( ( box.min.x + box.max.x ) / 2 - 0.43 * scale, box.max.y - ( 0.422 + 0.045 * ( scale - 1 ) ), ( box.min.z + box.max.z ) / 2 );   // aim just below the top, set back from the middle
+		centre.set( ( box.min.x + box.max.x ) / 2 - 0.43 * scale * front, box.max.y - ( 0.422 + 0.045 * ( scale - 1 ) ), ( box.min.z + box.max.z ) / 2 );   // aim just below the top, set back from the middle
 		setGround( o.groundY ?? box.min.y );
 		Object.assign( sun.shadow.camera, { left: - 6 * scale, right: 6 * scale, top: 6 * scale, bottom: - 6 * scale } ); sun.shadow.camera.updateProjectionMatrix();
 		sun.target.position.set( centre.x, centre.y - 0.75, centre.z ); sun.position.copy( sunDir ).multiplyScalar( 14 * scale ).add( sun.target.position );
@@ -107,13 +110,14 @@ export function createEnvironment( THREE, opts = {} ) {
 
 	}
 
-	function bakeShadow( object ) {
+	/** hide: extra scene objects to leave out of the shadow (glows, light pools, ...) */
+	function bakeShadow( object, o = {} ) {
 
 		if ( ! lite || ! object ) return;
 		const box = new THREE.Box3().setFromObject( object ), pad = 0.7, w = box.max.x - box.min.x + 2 * pad, d = box.max.z - box.min.z + 2 * pad, N2 = 256;
 		const oc = new THREE.OrthographicCamera( - w / 2, w / 2, d / 2, - d / 2, 0.01, 20 ); oc.position.set( ( box.min.x + box.max.x ) / 2, box.max.y + 5, ( box.min.z + box.max.z ) / 2 ); oc.up.set( 0, 0, - 1 ); oc.lookAt( oc.position.x, groundY, oc.position.z );
 		const rtS = new THREE.WebGLRenderTarget( N2, N2 ); const keep = { bg: scene.background, fog: scene.fog, env: scene.environment };
-		const hide = [ paddock, studio, bakedShadow ].map( o => [ o, o.visible ] ); hide.forEach( ( [ o ] ) => o.visible = false );
+		const hide = [ paddock, studio, bakedShadow, ...( o.hide || [] ) ].map( o => [ o, o.visible ] ); hide.forEach( ( [ o ] ) => o.visible = false );
 		scene.background = new THREE.Color( 0xffffff ); scene.fog = null; scene.overrideMaterial = bakeMat;
 		R.setRenderTarget( rtS ); R.render( scene, oc ); R.setRenderTarget( null );
 		scene.overrideMaterial = null; Object.assign( scene, { background: keep.bg, fog: keep.fog, environment: keep.env } ); hide.forEach( ( [ o, v ] ) => o.visible = v );
@@ -188,7 +192,7 @@ export function createEnvironment( THREE, opts = {} ) {
 	function cameraStart() {
 
 		const fit = Math.max( 1, ( camera.aspect < 1 ? 1.15 : 1.6 ) / Math.min( 1.6, camera.aspect ) ) * ( camera.view ? camera.view.fullHeight / camera.view.height : 1 ) ** 0.85;
-		return { position: new THREE.Vector3( ...HERO ).multiplyScalar( scale * fit ).add( centre ), target: centre.clone() };
+		return { position: new THREE.Vector3( HERO[ 0 ] * front, HERO[ 1 ], HERO[ 2 ] ).multiplyScalar( scale * fit ).add( centre ), target: centre.clone() };
 
 	}
 

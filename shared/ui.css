@@ -1,0 +1,65 @@
+/* Transtak 3D viewers: shared look.
+   Fonts, colours, buttons, the poster shown before the 3D loads, and the loading message,
+   so every viewer page (tippers, bin trailers, ...) looks the same.
+   Load it with: <link rel="stylesheet" href="../../shared/ui.css"> */
+
+@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/poppins-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/poppins-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/poppins-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/poppins-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-style:italic;font-weight:600;font-display:swap;src:url(fonts/poppins-latin-600-italic.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-style:italic;font-weight:700;font-display:swap;src:url(fonts/poppins-latin-700-italic.woff2) format('woff2')}
+
+/* colours: Transtak navy panel, cyan accent; follows the visitor's light/dark setting */
+:root{color-scheme:light dark;--bg:light-dark(#e9ecf2,#0d1330);--ink:light-dark(#0f1d68,#eef1ff);--soft:light-dark(#4b5383,#a9b0d6);--panel:#0f1d68;--acc:#2ec4d6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{font-family:Poppins,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+
+/* title */
+.head h1{font-weight:600;font-size:clamp(24px,3.4vw,40px);line-height:1.05;letter-spacing:-.01em}
+.head p{color:var(--soft);font-size:14px}
+
+/* camera / option chips (top right) */
+.chip{font:500 14px Poppins,sans-serif;color:var(--ink);background:light-dark(#ffffffd0,#ffffff14);border:1px solid light-dark(#0f1d6826,#ffffff26);border-radius:999px;padding:0 14px;height:38px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap;flex:none}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--panel);color:#fff;border-color:var(--panel)}
+
+/* segmented size / preset buttons */
+.seg{font:600 15px Poppins,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:9px;height:38px;min-width:56px;padding:0 12px;cursor:pointer}
+.seg[aria-pressed=true]{background:var(--panel);color:#fff}
+
+/* main action button on the dash */
+.btn{font:600 15px Poppins,sans-serif;height:46px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--acc);color:#06203a;white-space:nowrap}
+
+/* on/off toggles on the dash (navy panel) */
+.tog{font:500 14px Poppins,sans-serif;height:40px;padding:0 14px;border-radius:10px;border:1px solid #ffffff33;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;flex:none}
+.tog::before{content:"";width:10px;height:10px;border-radius:50%;background:#ffffff40}
+.tog[aria-pressed=true]{background:#ffffff14;border-color:var(--acc)}
+.tog[aria-pressed=true]::before{background:var(--acc)}
+
+/* a part that is still moving locks its buttons */
+button:disabled,input:disabled{opacity:.5;cursor:progress}
+.chip:focus-visible,.seg:focus-visible,.btn:focus-visible,.tog:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+@media(max-width:600px){
+  .head h1{font-size:22px}
+  .chip{height:32px;padding:0 11px;font-size:13px}
+  .seg{height:32px;min-width:46px}
+  .btn{height:38px;padding:0 13px;font-size:14px}
+  .tog{height:34px;padding:0 11px;font-size:13px}
+}
+
+/* poster: a still picture until the visitor taps, then it stays up as the loading screen */
+.tt-poster{position:fixed;inset:0;z-index:50;background:#fff;display:grid;place-items:center;cursor:pointer;transition:opacity .45s}
+.tt-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.tt-go,.tt-msg{position:absolute;left:50%;bottom:clamp(16px,7%,48px);transform:translateX(-50%);font:600 16px Poppins,Arial,sans-serif;color:#fff;background:var(--panel);border:0;border-radius:999px;height:48px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 24px -10px #0f1d68aa;white-space:nowrap}
+.tt-go{padding:0 24px 0 20px;cursor:pointer}
+.tt-go svg{width:22px;height:22px;flex:none}
+.tt-go:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.tt-msg{padding:0 22px;overflow:hidden;font-variant-numeric:tabular-nums;cursor:progress}
+.tt-msg i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--acc);transition:width .2s}
+.tt-msg[hidden],.tt-go[hidden]{display:none}
+.tt-poster.loading{cursor:progress}
+.tt-poster.gone{opacity:0;pointer-events:none}
+.tt-poster[hidden]{display:none}
