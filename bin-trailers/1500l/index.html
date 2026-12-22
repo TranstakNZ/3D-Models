@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transtak 1500L Bin Trailer – 3D</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Transtak 1500L 3-bin trailer, web-ready viewer: poster first, 3D on tap, studio floor with a baked soft shadow,
+   draws only while something moves. Lift only: one ram raises the A-frame and forks on the front pivot. */
+:root{color-scheme:light;--bg:#e9ecf2;--ink:#0f1d68;--soft:#4b5383;--panel:#0f1d68;--acc:#2ec4d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+.stage{position:fixed;inset:0;background:var(--bg)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.head{position:absolute;left:clamp(12px,3vw,32px);top:clamp(10px,2.4vw,26px);pointer-events:none}
+.head h1{margin:0;font-weight:600;font-size:clamp(20px,3vw,34px);line-height:1.1}
+.head p{margin:4px 0 0;color:var(--soft);font-size:13px}
+.views{position:absolute;right:clamp(10px,2.4vw,28px);top:clamp(10px,2.4vw,26px);display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
+.chip{font:500 14px Poppins,sans-serif;color:var(--ink);background:#ffffffd9;border:1px solid #0f1d6826;border-radius:999px;padding:0 14px;height:38px;cursor:pointer;white-space:nowrap;flex:none}
+.chip[aria-pressed=true]{background:var(--panel);color:#fff;border-color:var(--panel)}
+.chip.reset{border-color:var(--ink);font-weight:600}
+.tog.mob{display:none;font-weight:600}.tog.mob::before{display:none}
+.chip:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.spot{position:absolute;left:0;top:0;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;border:2px solid #fff;background:var(--panel);color:#fff;font:600 14px Poppins,sans-serif;cursor:pointer;box-shadow:0 6px 14px -4px #0f1d68cc;transition:opacity .25s,background .2s}
+.spot:hover,.spot[aria-pressed=true]{background:var(--acc);color:#06203a}
+.spot.behind{opacity:.38}.spot:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fcard{position:absolute;left:clamp(12px,3vw,32px);top:clamp(80px,13vh,120px);width:min(340px,calc(100% - 24px));background:var(--panel);color:#fefefe;border-radius:16px;padding:14px 16px 10px;box-shadow:0 18px 40px -18px #0f1d68aa;z-index:2}
+.fcard b{display:block;font-size:17px;font-weight:600;line-height:1.25;padding-right:34px;margin-bottom:6px}
+.fcard p{margin:0 0 8px;font-size:14px;line-height:1.5;opacity:.92}
+.fx{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;border-radius:50%;background:#ffffff18;color:#fff;font-size:20px;cursor:pointer}
+.fnav{display:flex;align-items:center;gap:10px;border-top:1px solid #ffffff22;padding-top:6px;font-size:13px;opacity:.9}
+.fnav button{width:36px;height:36px;border:0;border-radius:10px;background:#ffffff18;color:#fff;font-size:20px;cursor:pointer}
+.fnav span{flex:1;text-align:center}
+.fcard button:focus-visible{outline:3px solid var(--acc)}
+.dash{position:absolute;left:50%;bottom:clamp(8px,2vw,24px);transform:translateX(-50%);width:min(860px,calc(100% - 16px));background:var(--panel);color:#fefefe;border-radius:16px;padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 16px;align-items:center;box-shadow:0 18px 40px -18px #0f1d6899}
+.pre{display:inline-flex;background:#ffffff14;border-radius:12px;padding:3px;gap:2px}
+.pre button{font:600 15px Poppins,sans-serif;height:40px;padding:0 14px;border-radius:9px;border:0;cursor:pointer;background:transparent;color:#fff;white-space:nowrap}
+.pre button[aria-pressed=true]{background:var(--acc);color:#06203a}
+button:disabled,input:disabled{opacity:.45;cursor:default}
+.pre button:focus-visible,.tog:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sl{display:grid;grid-template-columns:2.6em minmax(0,1fr) 5.8em;align-items:center;gap:8px;font-size:13px}
+.sl span{opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--acc);background:transparent;cursor:pointer}
+.read{display:flex;gap:16px;text-align:right}
+.read div{display:grid}
+.read b{font-size:20px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:12px;opacity:.75;white-space:nowrap}
+.row{grid-column:1/-1;display:flex;gap:8px;border-top:1px solid #ffffff22;padding-top:8px;overflow-x:auto;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.tog{font:500 14px Poppins,sans-serif;height:38px;padding:0 12px;border-radius:10px;border:1px solid #ffffff33;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;flex:none}
+.tog::before{content:"";width:10px;height:10px;border-radius:50%;background:#ffffff40}
+.tog[aria-pressed=true]{background:#ffffff14;border-color:var(--acc)}
+.tog[aria-pressed=true]::before{background:var(--acc)}
+@media(max-width:760px){.dash{grid-template-columns:minmax(0,1fr) auto}.dash .sl{grid-column:1/-1;order:-1}.read b{font-size:17px}}
+@media(max-width:600px){.chip.reset{display:none}.tog.mob{display:inline-flex}.head p{display:none}.views{left:10px;right:10px;top:46px;max-width:none;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.views::-webkit-scrollbar{display:none}
+  .chip{height:34px;padding:0 11px;font-size:13px}.pre{grid-column:1/-1;display:flex}.pre button{flex:1;padding:0 8px;font-size:14px}
+  .read{grid-column:1/-1;justify-content:flex-start;gap:24px;text-align:left}.tog{height:36px;font-size:13px;padding:0 10px}.fcard{top:92px;left:10px;right:10px;width:auto}}
+@media(max-height:560px){.read{display:none}.head p{display:none}.fcard p{font-size:13px}}
+/* poster: shown until the visitor asks for 3D, so the page costs one image until then */
+.poster{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;place-items:center;cursor:pointer}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.poster button{position:relative;font:600 16px Poppins,sans-serif;color:#fff;background:var(--panel);border:0;border-radius:999px;height:52px;padding:0 26px 0 22px;display:inline-flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 14px 30px -12px #0f1d68cc;margin-top:30vh}
+.poster button::before{content:"";width:0;height:0;border-left:12px solid var(--acc);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.poster button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.poster .msg{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:14px;color:var(--soft)}
+.poster.gone{opacity:0;pointer-events:none;transition:opacity .4s}
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="c" tabindex="0" aria-label="3D model of the 1500L bin trailer. Drag to rotate, scroll or pinch to zoom."></canvas>
+  <div class="head"><h1>1500L Bin Trailer</h1><p>Drag to spin · scroll or pinch to zoom</p></div>
+  <div class="views" role="group" aria-label="Camera views">
+    <button class="chip" data-v="hero" aria-pressed="true">3/4</button><button class="chip" data-v="side">Side</button><button class="chip" data-v="rear">Rear</button><button class="chip" data-v="rams">Ram</button><button class="chip" id="featBtn" aria-pressed="true">Features</button><button class="chip" id="spin" aria-pressed="false">Turntable</button><button class="chip reset resetBtn">Reset</button>
+  </div>
+  <div id="spots" aria-label="Key features"></div>
+  <div class="fcard" id="fcard" hidden><button class="fx" id="fclose" aria-label="Close feature">×</button><b id="ftitle"></b><p id="ftext"></p><div class="fnav"><button id="fprev" aria-label="Previous feature">‹</button><span id="fnum"></span><button id="fnext" aria-label="Next feature">›</button></div></div>
+  <div class="dash">
+    <div class="pre" role="group" aria-label="Fork position"><button data-p="pick">Pick up</button><button data-p="travel" aria-pressed="true">Travel</button><button data-p="top">Full lift</button></div>
+    <div class="sl"><label for="lift">Lift</label><input id="lift" type="range" min="0" max="1000" step="1" value="573"><span id="liftV">ram 125 mm</span></div>
+    <div class="read"><div><b id="hgt">350 mm</b><span>fork height</span></div><div><b id="ang">+3.2°</b><span>fork angle</span></div></div>
+    <div class="row">
+      <button class="tog resetBtn mob">Reset</button>
+      <button class="tog" id="binBtn" aria-pressed="true">Bins on</button>
+      <button class="tog" id="rideBtn" aria-pressed="false">Soft-Ride over a bump</button>
+      <button class="tog" id="workBtn" aria-pressed="false">Work lights</button>
+      <button class="tog" id="roadBtn" aria-pressed="false">Road lights</button>
+      <button class="tog" id="blBtn" aria-pressed="false">BinLoc</button>
+    </div>
+  </div>
+</div>
+<div class="poster" id="poster">
+  <img src="poster.webp" alt="Transtak 1500L bin trailer carrying three bins">
+  <button id="go">Tap to view in 3D</button>
+  <div class="msg" id="msg"></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const Q=new URLSearchParams(location.search);
+const poster=document.getElementById('poster'), msg=document.getElementById('msg');
+let started=false;
+function go(){if(started)return;started=true;document.getElementById('go').hidden=true;msg.textContent='Loading 3D model…';start().catch(()=>{msg.textContent='Could not load the 3D model. Please refresh to try again.'})}
+poster.addEventListener('click',go);
+if(Q.has('autoload'))go();
+
+async function start(){
+const THREE=await import('three');
+const [{OrbitControls},{GLTFLoader},{RoomEnvironment},{MeshoptDecoder}]=await Promise.all([
+  import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/GLTFLoader.js'),
+  import('three/addons/environments/RoomEnvironment.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+
+// phones get the light setup: lower pixel ratio, no work-light spotlights (glow and floor pools instead)
+const lite=Q.has('lite')||(!Q.has('hq')&&(matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700));
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---- linkage from the CAD (metres; X toward the rear, Y up, Z across; origin = front pivot pipe) ----
+// The fork body (drawbar, A-frame, tie rods and forks) hinges on the front pivot pipe; the wheel frame hangs off the
+// same pivot and rolls on the axle. One lift ram, 175 mm stroke, single-acting. The hitch stays at 350 mm.
+const C={A:[2.65,0],G:-0.3475,LB:[0.6905,-0.0005],LT:[0.72416,0.39633],HP:[-0.8876,0.149],hitchY:0.0025,
+  forkTop:[2.76617,-0.17391],G0:-0.0323,Lground:0.37388,Lmax:0.49175,Lclosed:0.31675,
+  hull:[[-0.9419,0.1534],[-0.7745,-0.0326],[-0.7671,-0.0401],[0.2279,-0.1734],[2.3682,-0.2427],[4.272,-0.2776],[4.2751,-0.2774],[4.3675,-0.2612],[4.3697,-0.2462],[4.3476,-0.2407],[4.2735,-0.2224],[0.778,0.5519],[0.6625,0.5668],[-0.7604,0.2335],[-0.9385,0.1731]],
+  wheelZ:0.7935};
+const V2=(x,y)=>new THREE.Vector2(x,y);
+const rotv=(p,a)=>{const c=Math.cos(a),s=Math.sin(a);return V2(p.x*c-p.y*s,p.x*s+p.y*c)};
+const [A,LB,LT,HP,FT]=[C.A,C.LB,C.LT,C.HP,C.forkTop].map(p=>V2(...p)), G=C.G, HULL=C.hull.map(p=>V2(...p));
+function hinge(f,m,L){const r=m.length(),d=f.length(),k=(r*r+d*d-L*L)/(2*r*d);if(k<-1||k>1)return null;
+  const t0=Math.atan2(m.y,m.x),tf=Math.atan2(f.y,f.x),ac=Math.acos(k),w=x=>Math.atan2(Math.sin(x),Math.cos(x));
+  const a1=w(tf+ac-t0),a2=w(tf-ac-t0);return Math.abs(a1)<Math.abs(a2)?a1:a2}
+function framePitch(g,h){const f=b=>{const p0=rotv(V2(-A.x,-A.y),b);return A.y+h+p0.y+rotv(HP,b+g).y-C.hitchY};
+  let lo=-0.9,hi=0.9,flo=f(lo);for(let i=0;i<50;i++){const m=(lo+hi)/2,fm=f(m);if(flo*fm<=0)hi=m;else{lo=m;flo=fm}}return (lo+hi)/2}
+const wFrame=(p,b,h)=>V2(A.x,A.y+h).add(rotv(V2(p.x-A.x,p.y-A.y),b));
+const wPiv=(p,g,b,h)=>wFrame(rotv(p,g),b,h);
+const lowest=(g,b,h)=>Math.min(...HULL.map(p=>wPiv(p,g,b,h).y));
+function solve(L,h=0,ride=null){
+  let g=hinge(LB,LT,L);if(g===null)return null;let b=framePitch(g,h);
+  if(ride){let g2=g;for(let i=0;i<4;i++){g2=ride(g,b);b=framePitch(g2,h)}g=g2}
+  if(lowest(g,b,h)<G){let lo=g,hi=g+0.3;for(let i=0;i<40;i++){const m=(lo+hi)/2;lowest(m,framePitch(m,h),h)<G?lo=m:hi=m}g=hi;b=framePitch(g,h)}
+  const top=wPiv(FT,g,b,h);return {g,b,h,height:top.y-G,angle:b+g+C.G0}}
+const ramL=u=>C.Lground+u*(C.Lmax-C.Lground);
+let TRAVEL=0.5;{let lo=0,hi=1;for(let i=0;i<30;i++){const m=(lo+hi)/2;solve(ramL(m)).height<0.35?lo=m:hi=m}TRAVEL=lo}
+const PRESET={pick:0,travel:TRAVEL,top:1};
+
+// ---- renderer: no shadow maps, no post-processing ----
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,lite?1.5:2));
+R.toneMapping=THREE.NeutralToneMapping;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xe9ecf2);
+scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.03).texture; scene.environmentIntensity=0.9;
+const cam=new THREE.PerspectiveCamera(30,1,0.05,200);
+const ctl=new OrbitControls(cam,cv);
+ctl.enableDamping=true;ctl.minDistance=1.4;ctl.maxDistance=24;ctl.maxPolarAngle=Math.PI*0.495;ctl.autoRotateSpeed=1.1;
+const centre=new THREE.Vector3(1.7,0.05,0);ctl.target.copy(centre);
+const sun=new THREE.DirectionalLight(0xfff3e0,2.4);sun.position.set(-4,9,6).add(centre);sun.target.position.copy(centre);scene.add(sun,sun.target);
+scene.add(new THREE.HemisphereLight(0xcfe3ff,0x8a8f99,0.35));
+
+// studio floor, same colour as the background so there is no horizon line
+const floor=new THREE.Mesh(new THREE.CircleGeometry(60,64),new THREE.MeshBasicMaterial({color:0xe9ecf2}));
+floor.rotation.x=-Math.PI/2;floor.position.y=G-0.003;scene.add(floor);
+// soft shadow: a top-down silhouette of the trailer, blurred once on the CPU and laid on the floor
+const SH={x0:-1.6,x1:5.0,z:1.65,w:512,h:256};
+const shData=new Uint8Array(SH.w*SH.h*4);
+const shTex=new THREE.DataTexture(shData,SH.w,SH.h,THREE.RGBAFormat);
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(SH.x1-SH.x0,SH.z*2),new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false}));
+shadow.rotation.x=-Math.PI/2;shadow.position.set((SH.x0+SH.x1)/2,G-0.001,0);scene.add(shadow);
+const shRT=new THREE.WebGLRenderTarget(SH.w,SH.h);
+const shCam=new THREE.OrthographicCamera(-(SH.x1-SH.x0)/2,(SH.x1-SH.x0)/2,SH.z,-SH.z,0.1,20);
+shCam.up.set(0,0,-1);shCam.position.set((SH.x0+SH.x1)/2,8,0);shCam.lookAt((SH.x0+SH.x1)/2,0,0);
+const black=new THREE.MeshBasicMaterial({color:0});
+function boxBlur(src,dst,w,h,r){// separable box blur on one channel
+  const tmp=new Float32Array(w*h),n=2*r+1;
+  for(let y=0;y<h;y++){let s=0;const o=y*w;for(let x=-r;x<=r;x++)s+=src[o+Math.min(w-1,Math.max(0,x))];
+    for(let x=0;x<w;x++){tmp[o+x]=s/n;s+=src[o+Math.min(w-1,x+r+1)]-src[o+Math.max(0,x-r)]}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=tmp[Math.min(h-1,Math.max(0,y))*w+x];
+    for(let y=0;y<h;y++){dst[y*w+x]=s/n;s+=tmp[Math.min(h-1,y+r+1)*w+x]-tmp[Math.max(0,y-r)*w+x]}}}
+function bakeShadow(){
+  if(!root)return;
+  const hide=[floor,shadow,...blocks,...LAMPS.filter(L=>L.sprite).map(L=>L.sprite),...pools];const vis=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);
+  const bg=scene.background;scene.background=null;scene.overrideMaterial=black;
+  R.setRenderTarget(shRT);R.setClearColor(0xffffff,0);R.clear();R.render(scene,shCam);
+  const px=new Uint8Array(SH.w*SH.h*4);R.readRenderTargetPixels(shRT,0,0,SH.w,SH.h,px);R.setRenderTarget(null);
+  scene.overrideMaterial=null;scene.background=bg;hide.forEach((o,i)=>o.visible=vis[i]);
+  const a=new Float32Array(SH.w*SH.h);for(let i=0;i<a.length;i++)a[i]=px[i*4+3]/255;
+  const b1=new Float32Array(a.length),b2=new Float32Array(a.length),t=new Float32Array(a.length);
+  boxBlur(a,t,SH.w,SH.h,2);boxBlur(t,b1,SH.w,SH.h,2);      // contact
+  boxBlur(a,t,SH.w,SH.h,9);boxBlur(t,b2,SH.w,SH.h,9);      // soft
+  for(let i=0;i<a.length;i++){shData[i*4]=22;shData[i*4+1]=28;shData[i*4+2]=58;shData[i*4+3]=Math.min(255,(b1[i]*0.30+b2[i]*0.30)*255)}
+  shTex.needsUpdate=true;dirty=true}
+
+// ---- materials: Rich Blue paint and finishes ----
+const MAT={
+  paint:new THREE.MeshPhysicalMaterial({color:0x1b2c9c,roughness:0.34,metalness:0.08,clearcoat:0.9,clearcoatRoughness:0.08}),
+  chrome:new THREE.MeshStandardMaterial({color:0xe9edf2,metalness:1,roughness:0.12}),
+  rubber:new THREE.MeshStandardMaterial({color:0x1e1e1f,roughness:0.82}),
+  rim:new THREE.MeshStandardMaterial({color:0x8a8f95,roughness:0.5,metalness:0.4}),
+  zinc:new THREE.MeshStandardMaterial({color:0xb7bcc2,roughness:0.35,metalness:0.9}),
+  brass:new THREE.MeshStandardMaterial({color:0xc29a4a,roughness:0.35,metalness:0.9}),
+  nylon:new THREE.MeshStandardMaterial({color:0xece8dc,roughness:0.55}),
+  lens:new THREE.MeshStandardMaterial({color:0xb01818,roughness:0.15,emissive:0xff2a14,emissiveIntensity:0.04}),
+  amber:new THREE.MeshStandardMaterial({color:0xd8820e,roughness:0.15,emissive:0xff9a10,emissiveIntensity:0.04}),
+  wled:new THREE.MeshStandardMaterial({color:0xd6dde2,roughness:0.12,emissive:0xf4f8ff,emissiveIntensity:0}),
+  black:new THREE.MeshStandardMaterial({color:0x19191c,roughness:0.55,metalness:0.1}),
+  bin:new THREE.MeshStandardMaterial({color:0xc3c7cc,roughness:0.62})
+};
+const timber=new THREE.MeshStandardMaterial({color:0x9a6b3f,roughness:0.85});
+const BODIES=['frame','forks','wheels','bins','binloc','liftBarrel','liftRod'];
+let N={},root=null,blocks=[],LAMPS=[],pools=[],dirty=true;
+
+// ---- state: every control drives one thing ----
+const S={u:TRAVEL,goal:null,ride:null,h:0,work:false,road:false,bins:true,bl:false,flash:false};
+const $=id=>document.getElementById(id);
+const lift=$('lift'),liftV=$('liftV'),hgt=$('hgt'),ang=$('ang');
+const preBtns=[...document.querySelectorAll('[data-p]')];
+function press(p){preBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p))}
+// the forks can only do one move at a time: lift buttons and Soft-Ride lock while the forks or the ride are moving
+function locks(){const busy=S.goal!==null||S.ride!==null;preBtns.forEach(b=>b.disabled=busy);lift.disabled=busy;$('rideBtn').disabled=busy;
+  $('rideBtn').setAttribute('aria-pressed',S.ride!==null)}
+preBtns.forEach(b=>b.addEventListener('click',()=>{const g=PRESET[b.dataset.p];press(b.dataset.p);if(Math.abs(g-S.u)<1e-4)return;S.goal=g;locks();wake()}));
+lift.addEventListener('input',()=>{S.u=lift.value/1000;press(null);dirty=true;wake()});
+lift.addEventListener('change',()=>bakeShadow());
+const tog=(id,key,fn)=>$(id).addEventListener('click',e=>{S[key]=!S[key];e.currentTarget.setAttribute('aria-pressed',S[key]);fn&&fn(S[key],e.currentTarget);dirty=true;wake()});
+tog('binBtn','bins',(on,el)=>{el.textContent=on?'Bins on':'Bins off';if(N.bins){N.bins.visible=on;bakeShadow()}});
+tog('workBtn','work');
+tog('roadBtn','road');
+tog('blBtn','bl',on=>{if(N.binloc){N.binloc.visible=on;bakeShadow()}if(!on&&FEATS[curF]&&FEATS[curF].acc==='bl')closeFeat()});
+$('rideBtn').addEventListener('click',()=>{if(S.ride!==null||S.goal!==null)return;S.ride=0;locks();wake()});
+
+// ---- key features: hotspots from the 1500L product page ----
+const FEATS=[
+ {t:'High-Strength Tensile Pressed Steel Forks',d:'Taper-formed, tensile steel forks provide exceptional strength and durability with angled fork tips for sliding easily under bins for fast, secure handling.',node:'forks',p:[4.22,-0.20,0.275],cam:[2.6,1.4,2.6]},
+ {t:'Heavy-duty RHS chassis with reinforced design.',d:'Provides long-lasting strength and reliability in demanding orchard conditions.',node:'frame',p:[1.2,0.02,0.76],cam:[-1.4,1.7,4.0]},
+ {t:'Hydraulic Accumulator',d:'Soft-Ride hydra-pneumatic suspension smooths out bumps and shocks, protecting fruit and bins while delivering a stable, controlled ride.',node:'frame',p:[0.33,0.16,-0.12],cam:[-1.6,1.4,-2.4]},
+ {t:'Hitch Height Adjustment',d:'Bolted hitch system allows quick drawbar height adjustment, making the 1500L compatible with a wide range of tractors and towing setups.',node:'forks',p:[-0.75,0.22,0.06],cam:[-2.0,1.0,2.0]},
+ {t:'Rolled Steel Mudguards with Post Deflectors',d:'Strong, rolled steel mudguards with post deflectors front & rear protect wheels from post strikes, minimise debris in bins, and give excellent overall wheel bay strength.',node:'frame',p:[2.45,0.42,0.80],cam:[-1.2,1.4,3.6]},
+ {t:'Oversized 50 sq hubs and stubs paired with 225/70R15 wheels.',d:'Ensures dependable performance season after season.',node:'wheels',p:[2.65,0,0.93],cam:[-0.4,0.6,2.6]},
+ {t:'Single-Lever Hydraulic Control',d:'Simple and efficient — the 1500L uses a one-lever, one-hose hydraulic system to lift and lower bins in a single smooth action, making operation fast, reliable, and effortless for any driver.',node:'liftBarrel',p:[0.71,0.2,0.07],cam:[-1.6,1.3,2.2]},
+ {t:'BinLoc',d:'A bent steel pipe loop that runs around the back of the rear bin to hold it on the forks. It mounts on top of the wheel guards. With the forks down it sits clear above the rear bin; as the forks lift, the bins rise in front of it so it holds behind the rear bin.',node:'binloc',p:[4.48,0.62,0.45],cam:[2.4,1.4,2.6],acc:'bl'}
+];
+const spotsEl=$('spots'),fcard=$('fcard'),ftitle=$('ftitle'),ftext=$('ftext'),fnum=$('fnum');
+let featOn=true,curF=-1;
+function attachFeats(){spotsEl.innerHTML='';FEATS.forEach((f,i)=>{const b=document.createElement('button');b.className='spot';b.textContent=i+1;
+  b.setAttribute('aria-label',`Feature ${i+1}: ${f.t}`);b.setAttribute('aria-pressed','false');b.hidden=true;b.addEventListener('click',()=>showFeat(i));spotsEl.appendChild(b);f.el=b;
+  const o=new THREE.Object3D();o.position.set(...f.p);N[f.node].add(o);f.obj=o})}
+function showFeat(i){curF=i;const f=FEATS[i];FEATS.forEach((g,k)=>g.el.setAttribute('aria-pressed',k===i));
+  fcard.hidden=false;ftitle.textContent=f.t.replace(/\.$/,'');ftext.textContent=f.d;fnum.textContent=`${i+1} of ${FEATS.length}`;
+  root.updateMatrixWorld(true);const w=f.obj.getWorldPosition(new THREE.Vector3());goTo(w.clone().add(new THREE.Vector3(...f.cam)),w)}
+function closeFeat(){curF=-1;fcard.hidden=true;FEATS.forEach(g=>g.el&&g.el.setAttribute('aria-pressed','false'))}
+$('fclose').addEventListener('click',()=>{closeFeat();goView('hero')});
+$('fprev').addEventListener('click',()=>showFeat((curF+FEATS.length-1)%FEATS.length));
+$('fnext').addEventListener('click',()=>showFeat((curF+1)%FEATS.length));
+$('featBtn').addEventListener('click',e=>{featOn=!featOn;e.currentTarget.setAttribute('aria-pressed',featOn);if(!featOn)closeFeat();dirty=true;wake()});
+const _w=new THREE.Vector3();
+function placeSpots(){if(!FEATS[0].obj)return;const w=cv.clientWidth,h=cv.clientHeight;
+  FEATS.forEach(f=>{if(!featOn||(f.acc==='bl'&&!S.bl)){f.el.hidden=true;return}
+    f.obj.getWorldPosition(_w);const p=_w.project(cam);f.el.hidden=p.z>1||Math.abs(p.x)>1.02||Math.abs(p.y)>1.02;
+    f.el.style.transform=`translate(${(p.x*.5+.5)*w}px,${(-p.y*.5+.5)*h}px)`})}
+// dim hotspots hidden behind the trailer: raycast only once the view has settled, never during motion
+const ray=new THREE.Raycaster();
+function occlusion(){if(!featOn||!root)return;FEATS.forEach(f=>{if(f.el.hidden)return;f.obj.getWorldPosition(_w);
+  const dir=_w.clone().sub(cam.position),d=dir.length();ray.set(cam.position,dir.normalize());ray.far=d-0.06;ray.camera=cam;
+  f.el.classList.toggle('behind',ray.intersectObject(root,true).some(x=>x.object.visible&&!x.object.isSprite))})}
+
+// ---- lights: LED work lights, tail lights and indicators on each guard ----
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.25,'rgba(255,255,255,0.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+function addLights(){
+  const GT=glowTex();
+  for(const s of [1,-1]){const z=s*0.824;
+    if(!lite){const sp=new THREE.SpotLight(0xf2f6ff,0,16,0.55,0.6,1.4);sp.position.set(3.07,0.295,z);sp.target.position.set(7.5,G,z*1.6);N.frame.add(sp,sp.target);LAMPS.push({kind:'work',light:sp})}
+    else{// phones: a light pool on the floor instead of a real spotlight
+      const p=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({map:GT,color:0xfff8e8,transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false}));
+      p.rotation.x=-Math.PI/2;p.scale.set(2.2,1.1,1);p.position.set(6.2,G+0.002,z*1.5);p.visible=false;scene.add(p);pools.push(p)}
+    const mk=(col,x,y,zz,sz,kind)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:GT,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+      m.position.set(x,y,zz);m.scale.setScalar(sz);m.visible=false;N.frame.add(m);LAMPS.push({kind,sprite:m})};
+    mk(0xffffff,3.075,0.295,z,0.42,'work');mk(0xff2a14,3.1,0.175,z-s*0.035,0.2,'tail');mk(0xffa21a,3.1,0.175,z+s*0.035,0.24,'ind')}}
+function lamps(){
+  MAT.wled.emissiveIntensity=S.work?2.4:0;MAT.lens.emissiveIntensity=S.road?1.6:0.04;MAT.amber.emissiveIntensity=S.flash?2.2:0.04;
+  pools.forEach(p=>p.visible=S.work);
+  for(const L of LAMPS){if(L.light){L.light.intensity=S.work?28:0;continue}L.sprite.visible=L.kind==='work'?S.work:L.kind==='tail'?S.road:S.flash}}
+
+// ---- pose from the lift ram ----
+const M4=()=>new THREE.Matrix4();
+function place(o,th,p0,p1){o.matrix.makeTranslation(p1.x,p1.y,0).multiply(M4().makeRotationZ(th)).multiply(M4().makeTranslation(-p0.x,-p0.y,0));o.matrixWorldNeedsUpdate=true}
+let last=null;
+function pose(){
+  if(!N.frame)return;
+  const L=ramL(S.u),rest=solve(L,0);
+  const s=solve(L,S.h,S.h>0.0005&&rest?((g,b)=>g-(b-rest.b)*0.65):null)||last;if(!s)return;last=s;
+  const {g,b,h}=s,O=V2(0,0);
+  place(N.frame,b,A,V2(A.x,A.y+h));place(N.wheels,0,A,V2(A.x,A.y+h));
+  place(N.forks,b+g,O,wFrame(O,b,h));place(N.bins,b+g,O,wFrame(O,b,h));
+  N.binloc.matrix.copy(N.frame.matrix);N.binloc.matrixWorldNeedsUpdate=true;
+  const lb=wFrame(LB,b,h),lt=wPiv(LT,g,b,h),dl=Math.atan2(lt.y-lb.y,lt.x-lb.x)-Math.atan2(LT.y-LB.y,LT.x-LB.x);
+  place(N.liftBarrel,dl,LB,lb);place(N.liftRod,dl,LT,lt);
+  blocks.forEach(k=>{k.visible=h>0.003;k.scale.y=Math.max(0.001,h);k.position.y=G+h/2});
+  liftV.textContent=`ram ${Math.max(0,Math.round((lt.distanceTo(lb)-C.Lclosed)*1000))} mm`;
+  hgt.textContent=Math.max(0,Math.round(s.height*1000)).toLocaleString()+' mm';
+  const d=THREE.MathUtils.radToDeg(s.angle);ang.textContent=(Math.abs(d)<0.05?'0':(d>0?'+':'−')+Math.abs(d).toFixed(1))+'°';
+  lift.value=Math.round(S.u*1000)}
+
+// ---- camera ----
+const VIEWS={hero:[-5.0,1.35,5.7],side:[0,0.2,8.8],rear:[8.0,0.9,2.4],rams:[-2.2,1.3,2.6]};
+let fly=null,curView='hero',userMoved=false;
+function goView(k,instant){document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));
+  curView=k;// back far enough that the whole trailer fits the width (cam.aspect already includes the dash offset)
+  const fit=Math.max(1,1.6/cam.aspect);
+  const tg=k==='rams'?new THREE.Vector3(0.6,0.2,0):centre.clone();
+  const to=new THREE.Vector3(...VIEWS[k]).multiplyScalar(k==='rams'?fit**0.6:fit).add(tg);
+  if(instant||reduced){cam.position.copy(to);ctl.target.copy(tg);fly=null;dirty=true;return}
+  fly={from:cam.position.clone(),to,tf:ctl.target.clone(),tt:tg,t:0};wake()}
+function goTo(pos,tgt){document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',false));
+  if(reduced){cam.position.copy(pos);ctl.target.copy(tgt);fly=null;dirty=true;return}
+  fly={from:cam.position.clone(),to:pos,tf:ctl.target.clone(),tt:tgt,t:0};wake()}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.v)));
+const spin=$('spin');
+spin.addEventListener('click',()=>{ctl.autoRotate=!ctl.autoRotate;spin.setAttribute('aria-pressed',ctl.autoRotate);wake()});
+ctl.addEventListener('start',()=>{fly=null;userMoved=true;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',false))});
+ctl.addEventListener('change',()=>{dirty=true;wake()});
+
+// ---- Reset: every part and the camera back to the start ----
+function reset(){userMoved=false;
+  S.ride=null;S.h=0;S.goal=Math.abs(S.u-TRAVEL)>1e-4?TRAVEL:null;press('travel');
+  const set=(id,key,v,label)=>{S[key]=v;$(id).setAttribute('aria-pressed',v);if(label)$(id).textContent=label};
+  set('binBtn','bins',true,'Bins on');set('workBtn','work',false);set('roadBtn','road',false);set('blBtn','bl',false);S.flash=false;
+  if(N.bins){N.bins.visible=true;N.binloc.visible=false}
+  ctl.autoRotate=false;spin.setAttribute('aria-pressed',false);featOn=true;$('featBtn').setAttribute('aria-pressed',true);closeFeat();
+  locks();goView('hero');if(S.goal===null)bakeShadow();dirty=true;wake()}
+document.querySelectorAll('.resetBtn').forEach(b=>b.addEventListener('click',reset));
+
+// ---- layout ----
+const dashEl=document.querySelector('.dash');
+function resize(){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(h*0.45,dashEl.offsetHeight+12);R.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h+d,0,d,w,h);cam.updateProjectionMatrix();if(root&&!userMoved&&!fly&&curF<0)goView(curView,true);dirty=true;wake()}
+new ResizeObserver(resize).observe(cv);new ResizeObserver(resize).observe(dashEl);
+
+// ---- loop: steps the motion, but only draws a frame when something changed ----
+const RIDE_T=2.2;
+function step(dt,t){
+  let moving=false;
+  if(S.goal!==null){const d=S.goal-S.u;if(Math.abs(d)<=dt*0.45){S.u=S.goal;S.goal=null;locks();bakeShadow()}else S.u+=Math.sign(d)*dt*0.45;moving=true}
+  if(S.ride!==null){S.ride+=dt;const k=S.ride/1.6;const bump=k<1?0.07*Math.sin(Math.PI*k)**2:0;S.h+=(bump-S.h)*Math.min(1,dt*10);moving=true;
+    if(S.ride>RIDE_T){S.ride=null;S.h=0;locks()}}
+  const fl=S.road&&(t%0.7)<0.38;if(fl!==S.flash){S.flash=fl;dirty=true}
+  if(moving||dirty)pose();
+  return moving}
+let prev=performance.now(),running=false,idle=0,checked=false;
+function frame(now){
+  const dt=Math.min(0.05,(now-prev)/1000);prev=now;
+  const moving=step(dt,now/1000);
+  if(fly){fly.t=Math.min(1,fly.t+dt*1.3);const k=1-Math.pow(1-fly.t,3);cam.position.lerpVectors(fly.from,fly.to,k);ctl.target.lerpVectors(fly.tf,fly.tt,k);if(fly.t>=1)fly=null;dirty=true}
+  ctl.update();
+  if(moving||dirty||ctl.autoRotate){lamps();R.render(scene,cam);placeSpots();dirty=false;idle=0;checked=false}
+  else{idle+=dt;if(!checked&&idle>0.2){occlusion();checked=true}}
+  // sleep when nothing can change until the next tap (the indicators keep it awake while road lights are on)
+  if(!moving&&!fly&&!ctl.autoRotate&&!S.road&&idle>1.5){R.setAnimationLoop(null);running=false}}
+function wake(){if(!running&&visible){prev=performance.now();running=true;R.setAnimationLoop(frame)}}
+let visible=true;
+new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)wake();else{R.setAnimationLoop(null);running=false}}).observe(cv);
+cv.addEventListener('pointerdown',wake);cv.addEventListener('wheel',wake,{passive:true});
+
+// ---- model ----
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const gl=await new Promise((res,rej)=>loader.load('model.glb',res,e=>{if(e.total)msg.textContent=`Loading 3D model… ${Math.round(e.loaded/e.total*100)}%`},rej));
+root=gl.scene;
+root.traverse(o=>{if(!o.isMesh)return;const k=o.material&&o.material.name;
+  if(k==='decal'){Object.assign(o.material,{polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false});o.renderOrder=1;return}
+  o.material=k==='ram'?MAT.paint:(MAT[k]||o.material);o.material.side=THREE.DoubleSide});
+scene.add(root);
+for(const k of BODIES){N[k]=root.getObjectByName(k);N[k].matrixAutoUpdate=false}
+N.binloc.visible=false;
+for(const s of [1,-1]){const b=new THREE.Mesh(new THREE.BoxGeometry(0.42,1,0.3),timber);b.visible=false;b.position.set(A.x,0,s*C.wheelZ);scene.add(b);blocks.push(b)}
+attachFeats();addLights();pose();lamps();locks();resize();goView('hero',true);
+R.compile(scene,cam);bakeShadow();
+window.__viewer={S,N,cam,ctl,PRESET,get busy(){return S.goal!==null||S.ride!==null||!!fly}};
+poster.classList.add('gone');setTimeout(()=>poster.hidden=true,450);
+wake();
+}
+</script>
+</body>
+</html>
