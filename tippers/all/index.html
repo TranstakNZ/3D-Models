@@ -124,16 +124,16 @@ input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--acc);backgr
 
 <div class="feat" id="feat" role="dialog" aria-modal="false" aria-labelledby="featT"><button class="x" id="featX" aria-label="Close">×</button><div class="k"><b id="featN">1</b><span id="featC">Feature 1 of 6</span></div><h2 id="featT"></h2><div id="featB"></div><div class="acts"><button class="do" id="featDo" hidden></button><div class="nav"><button id="featP" aria-label="Previous feature">‹</button><button id="featNx" aria-label="Next feature">›</button></div></div></div>
 <script>
-window.TT={models:["8t", "10t", "12t"],modelUrl:k=>'../'+k+'/model.glb?v=202612221928',featuresUrl:'../features.json?v=202612221928'};
+window.TT={models:["8t", "10t", "12t"],modelUrl:k=>'../'+k+'/model.glb?v=202612230828',featuresUrl:'../features.json?v=202612230828'};
 </script>
 <div class="poster" id="poster">
-  <img id="posterImg" alt="Transtak Tip Trailers – 3D" src="../8t/poster.webp?v=202612221928">
+  <img id="posterImg" alt="Transtak Tip Trailers – 3D" src="../8t/poster.webp?v=202612230828">
   <button id="go3d" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>Tap to view in 3D</button>
 </div>
 <script>
 (function(){var p=document.getElementById('poster'),k=(location.hash.slice(1)||'8t');
-  if(true&&["8t", "10t", "12t"].indexOf(k)>=0)document.getElementById('posterImg').src='../'+k+'/poster.webp?v=202612221928';
-  function go(){if(p.classList.contains('gone'))return;p.classList.add('gone');import('../viewer.js?v=202612221928')}
+  if(true&&["8t", "10t", "12t"].indexOf(k)>=0)document.getElementById('posterImg').src='../'+k+'/poster.webp?v=202612230828';
+  function go(){if(p.classList.contains('gone'))return;p.classList.add('gone');import('../viewer.js?v=202612230828')}
   p.addEventListener('click',go);
   if(/[?&]autoload\b/.test(location.search))go();
 })();
