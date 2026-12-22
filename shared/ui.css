@@ -58,7 +58,7 @@ button:disabled,input:disabled{opacity:.5;cursor:progress}
 .tt-go svg{width:22px;height:22px;flex:none}
 .tt-go:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .tt-msg{padding:0 22px;overflow:hidden;font-variant-numeric:tabular-nums;cursor:progress}
-.tt-msg i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--acc);transition:width .2s}
+.tt-msg i{position:absolute;left:22px;bottom:7px;height:3px;width:0;border-radius:2px;background:var(--acc)}
 .tt-msg[hidden],.tt-go[hidden]{display:none}
 .tt-poster.loading{cursor:progress}
 .tt-poster.gone{opacity:0;pointer-events:none}

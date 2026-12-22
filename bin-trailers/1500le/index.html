@@ -217,7 +217,7 @@ function onModel(gl){
   attachFeats(); addLights();
   document.fonts.load('italic 700 40px Poppins').catch(()=>{}).finally(()=>{if(N.frame)addDecals()});
   applyVis(); pose();
-  env.fit(root,{groundY:G,front:-1}); bakeShadow();   // ground at the tyres, camera start scaled to the trailer
+  env.fit(root,{groundY:G,front:-1,visibleOnly:true}); bakeShadow();   // ground at the tyres, camera start scaled to the trailer
   goView('hero',true); syncUI(); kick();
 }
 const blocks=[];

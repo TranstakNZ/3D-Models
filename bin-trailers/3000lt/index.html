@@ -451,7 +451,7 @@ loader.load('model.glb',gl=>{
   for(const s of [1,-1]){const b=new THREE.Mesh(new THREE.BoxGeometry(0.42,1,0.3),timber);b.visible=false;b.position.set(A.x,0,s*0.9075);scene.add(b);blocks.push(b)}
   document.fonts.load('italic 700 40px Poppins').catch(()=>{}).finally(addDecals);
   applyScene(); pose();
-  env.fit(root,{groundY:G,front:-1}); bakeShadow();   // ground at the tyres, camera start scaled to the trailer
+  env.fit(root,{groundY:G,front:-1,visibleOnly:true}); bakeShadow();   // ground at the tyres, camera start scaled to the trailer
   goView(VIEWS[qs.get('view')]?qs.get('view'):'hero',true);
   window.__ready=true; wake(90); ui.ready();
 },e=>{if(e.total)ui.progress(e.loaded/e.total)},()=>ui.fail());

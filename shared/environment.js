@@ -82,7 +82,7 @@ export function createEnvironment( THREE, opts = {} ) {
 
 	// size and position of the current model (set by fit)
 	const centre = new THREE.Vector3( 1.1, 0.75, 0 );
-	const fitBox = new THREE.Box3(), fitPts = []; let hasBox = false;
+	const fitPts = []; let hasBox = false;
 	let scale = 1, groundY = 0, front = opts.front === - 1 ? - 1 : 1;   // front: +1 = drawbar toward +x (tippers), -1 = toward -x
 	setGround( - 0.75 );
 
@@ -95,23 +95,27 @@ export function createEnvironment( THREE, opts = {} ) {
 
 	/** Scale ground, shadows and camera start to a model (call with the model in the scene, at rest).
 	 *  groundY: tyre contact height if known (default: the model's lowest point).
-	 *  front: -1 if the drawbar points along -x (default +1, as the tippers). */
+	 *  front: -1 if the drawbar points along -x (default +1, as the tippers).
+	 *  visibleOnly: size the model from its visible parts only. */
 	function fit( object, o = {} ) {
 
 		if ( o.front !== undefined ) front = o.front === - 1 ? - 1 : 1;
 		object.updateMatrixWorld( true );
 		const box = new THREE.Box3().setFromObject( object ), size = box.getSize( new THREE.Vector3() );
-		fitBox.copy( box ); hasBox = true;
-		// corners of each part's own box: a tight outline of the model for framing the start view
-		fitPts.length = 0; const b2 = new THREE.Box3();
-		object.traverse( o => {
+		hasBox = true;
+		// a sample of the visible surface: the model's real outline, for framing the start view
+		fitPts.length = 0; const shown = o => { for ( ; o; o = o.parent ) if ( ! o.visible ) return false; return true; };
+		const meshes = []; let nv = 0;
+		object.traverse( m => { if ( m.isMesh && m.geometry && m.geometry.attributes.position && shown( m ) ) { meshes.push( m ); nv += m.geometry.attributes.position.count; } } );
+		const step = Math.max( 1, Math.ceil( nv / 30000 ) );
+		for ( const m of meshes ) {
 
-			if ( ! o.isMesh || ! o.visible || ! o.geometry ) return;
-			if ( ! o.geometry.boundingBox ) o.geometry.computeBoundingBox();
-			b2.copy( o.geometry.boundingBox ).applyMatrix4( o.matrixWorld );
-			for ( let k = 0; k < 8; k ++ ) fitPts.push( new THREE.Vector3( k & 1 ? b2.max.x : b2.min.x, k & 2 ? b2.max.y : b2.min.y, k & 4 ? b2.max.z : b2.min.z ) );
+			const a = m.geometry.attributes.position;
+			for ( let k = 0; k < a.count; k += step ) fitPts.push( new THREE.Vector3().fromBufferAttribute( a, k ).applyMatrix4( m.matrixWorld ) );
 
-		} );
+		}
+
+		if ( o.visibleOnly && fitPts.length ) { box.setFromPoints( fitPts ); box.getSize( size ); }   // leave hidden parts (stowed, switched off) out
 		const length = Math.max( size.x, size.z );
 		scale = length / 5.6;                                   // 1.0 = 8 t tip trailer
 		centre.set( ( box.min.x + box.max.x ) / 2 - 0.43 * scale * front, box.max.y - ( 0.422 + 0.045 * ( scale - 1 ) ), ( box.min.z + box.max.z ) / 2 );   // aim just below the top, set back from the middle
@@ -201,6 +205,7 @@ export function createEnvironment( THREE, opts = {} ) {
 
 	// 3/4 front view, scaled to the model; widened for narrow screens and for a view offset (panel under the canvas)
 	const HERO = [ 6.5, 0.8, 7.3 ];
+	const SPAN_DESK = 1.0, SPAN_PHONE = 1.47;   // how much of the frame width an 8 t fills at the start (set from the tippers)
 	function cameraStart() {
 
 		const fit = Math.max( 1, ( camera.aspect < 1 ? 1.15 : 1.6 ) / Math.min( 1.6, camera.aspect ) ) * ( camera.view ? camera.view.fullHeight / camera.view.height : 1 ) ** 0.85;
@@ -212,13 +217,12 @@ export function createEnvironment( THREE, opts = {} ) {
 			for ( let i = 0; i < 4; i ++ ) {
 
 				c.position.copy( dir ).add( centre ); c.lookAt( centre ); c.updateMatrixWorld( true );
-				let m = 0;
-				for ( const q of fitPts ) m = Math.max( m, Math.abs( p.copy( q ).project( c ).x ) );
-
-				if ( m > 1 ) dir.multiplyScalar( 1 + ( m - 1 ) * 0.9 );
+				let lo = 1e9, hi = - 1e9;
+				for ( const q of fitPts ) { const x = p.copy( q ).project( c ).x; if ( x < lo ) lo = x; if ( x > hi ) hi = x; }
+				const m = Math.max( - lo, hi ), span = hi - lo, want = camera.aspect < 1 ? SPAN_PHONE : SPAN_DESK;
+				if ( m > 0.97 ) dir.multiplyScalar( 1 + ( m - 0.97 ) * 0.9 );
 				// a slim model left small in the frame comes closer (up to 30 %), so it reads as big as an 8 t
-				// (the 8, 10 and 12 t tippers already fill the frame this much, so they don't move)
-				else if ( m < ( camera.aspect < 1 ? 0.85 : 0.58 ) && dir.length() > base * 0.71 ) dir.multiplyScalar( Math.max( base * 0.7 / dir.length(), m / ( camera.aspect < 1 ? 0.97 : 0.62 ) ) );
+				else if ( span < want * 0.95 && dir.length() > base * 0.71 ) dir.multiplyScalar( Math.max( base * 0.7 / dir.length(), span / want, m / 0.95 ) );
 				else break;
 
 			}

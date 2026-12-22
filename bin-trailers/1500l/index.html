@@ -321,7 +321,7 @@ for(const k of BODIES){N[k]=root.getObjectByName(k);N[k].matrixAutoUpdate=false}
 N.binloc.visible=false;
 for(const s of [1,-1]){const b=new THREE.Mesh(new THREE.BoxGeometry(0.42,1,0.3),timber);b.visible=false;b.position.set(A.x,0,s*C.wheelZ);scene.add(b);blocks.push(b)}
 attachFeats();addLights();pose();lamps();locks();
-env.fit(root,{groundY:G,front:-1});   // ground at the tyres, camera start scaled to the trailer
+env.fit(root,{groundY:G,front:-1,visibleOnly:true});   // ground at the tyres, camera start scaled to the trailer
 resize();goView('hero',true);
 R.compile(scene,cam);bakeShadow();
 window.__viewer={S,N,cam,ctl,PRESET,env,root,get busy(){return S.goal!==null||S.ride!==null||!!fly}};
