@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transtak Tip Trailers – 3D</title>
 <meta name="claude:search" content="Interactive 3D models of 8, 10 and 12 tonne farm tip trailers built from their SolidWorks CAD, with a size switch. Viewers spin and zoom the trailer, tip the deck through the full hoist stroke while the tail door swings free, lower the jack stand and rock the walking-beam bogies over timber blocks. Blue painted chassis with aluminium sides in a studio-lit product shot, like an online configurator.">
-<link rel="stylesheet" href="../../shared/ui.css?v=202612230837">
+<link rel="stylesheet" href="../../shared/ui.css?v=202612231459">
 <style>
 /* VOICE: confident farm-machinery product page, plain-spoken.
    IDEA: a showroom turntable — the trailer fills the screen, controls sit like a dash panel.
@@ -74,6 +74,7 @@ input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--acc);backgr
 .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #ffffff22;padding-top:10px}
 .note{margin-left:auto;font-size:13px;opacity:.7;align-self:center}
 /* phones: compact panel, options and views in one swipeable row each, so the trailer stays in view */
+@media(max-width:600px){.embedded .head h1{display:none}.embedded .head{top:8px}.embedded .views{top:8px}.embedded.multi .views,.embedded .multi .views{top:52px}.embedded .models{margin-top:0}}
 @media(max-width:600px){.head p,.note,.sl label,.read div:last-child{display:none}.views{top:58px;right:0;left:0;padding:0 12px;max-width:none;justify-content:flex-start;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.views::-webkit-scrollbar{display:none}.multi .views{top:104px}.models{margin-top:6px}.dash{bottom:8px;width:calc(100% - 16px);padding:8px 10px 8px;gap:6px 10px;border-radius:14px}input[type=range]{height:32px}.read b{font-size:17px}.read span{font-size:11px}.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:8px;gap:6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.row::-webkit-scrollbar{display:none}}
 </style>
 <div class="dash">
@@ -94,15 +95,15 @@ input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--acc);backgr
 
 <div class="feat" id="feat" role="dialog" aria-modal="false" aria-labelledby="featT"><button class="x" id="featX" aria-label="Close">×</button><div class="k"><b id="featN">1</b><span id="featC">Feature 1 of 6</span></div><h2 id="featT"></h2><div id="featB"></div><div class="acts"><button class="do" id="featDo" hidden></button><div class="nav"><button id="featP" aria-label="Previous feature">‹</button><button id="featNx" aria-label="Next feature">›</button></div></div></div>
 <script>
-window.TT={models:["8t", "10t", "12t"],modelUrl:k=>'../'+k+'/model.glb?v=202612230837',featuresUrl:'../features.json?v=202612230837'};
+window.TT={models:["8t", "10t", "12t"],modelUrl:k=>'../'+k+'/model.glb?v=202612231459',featuresUrl:'../features.json?v=202612231459'};
 </script>
-<div class="tt-poster" id="poster"><img id="posterImg" alt="Transtak Tip Trailers – 3D" src="../8t/poster.webp?v=202612230837"></div>
+<div class="tt-poster photo" id="poster"><picture><source id="posterTall" media="(max-width:600px)" srcset="../8t/poster-tall.webp?v=202612231459"><img id="posterImg" alt="Transtak Tip Trailers – 3D" src="../8t/poster-wide.webp?v=202612231459"></picture></div>
 <script type="module">
-import {createPoster,fetchWithProgress} from '../../shared/ui.js?v=202612230837';
+import {createPoster,fetchWithProgress} from '../../shared/ui.js?v=202612231459';
 const k=location.hash.slice(1)||'8t';
-if(true&&["8t", "10t", "12t"].indexOf(k)>=0)document.getElementById('posterImg').src='../'+k+'/poster.webp?v=202612230837';
+if(true&&["8t", "10t", "12t"].indexOf(k)>=0){document.getElementById('posterTall').srcset='../'+k+'/poster-tall.webp?v=202612231459';document.getElementById('posterImg').src='../'+k+'/poster-wide.webp?v=202612231459'}
 // the viewer reports download progress and fades the poster when the first model is up
-createPoster(ui=>{TT.ui=ui;TT.fetch=fetchWithProgress;return import('../viewer.js?v=202612230837')});
+createPoster(ui=>{TT.ui=ui;TT.fetch=fetchWithProgress;return import('../viewer.js?v=202612231459')});
 </script>
 
 </body>
