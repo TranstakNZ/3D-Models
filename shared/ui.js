@@ -5,6 +5,9 @@
  *
  * Page markup (styles in shared/ui.css):
  *   <div class="tt-poster" id="poster"><img src="poster.webp" alt="..."></div>
+ * or, for a scene picture with the features labelled (a phone-shaped one for narrow screens):
+ *   <div class="tt-poster photo" id="poster"><picture><source media="(max-width:600px)" srcset="poster-tall.webp">
+ *     <img src="poster-wide.webp" alt="..."></picture></div>
  *
  * Use:
  *   import { createPoster } from '../../shared/ui.js';
@@ -24,15 +27,36 @@ export function createPoster( boot, opts = {} ) {
 	const txt = document.createElement( 'span' ), bar = document.createElement( 'i' ); msg.append( txt, bar );
 	el.append( go, msg );
 
-	// match the poster background to the picture's corner so its edges don't show
 	const img = el.querySelector( 'img' );
+	// a scene picture (class "photo"): fill the edges with a soft blur of the same picture, so it suits any frame shape
+	if ( el.classList.contains( 'photo' ) && img ) {
+
+		const fill = document.createElement( 'div' ); fill.className = 'tt-fill'; el.prepend( fill );
+		const set = () => {
+
+			try {
+
+				// a small copy of the picture with the title area (top left) painted over with the plain sky beside it
+				const c = document.createElement( 'canvas' ); c.width = 64; c.height = 32; const x = c.getContext( '2d' );
+				x.drawImage( img, 0, 0, 64, 32 );
+				for ( let y = 0; y < 6; y ++ ) { const d = x.getImageData( 63, y, 1, 1 ).data; x.fillStyle = `rgb(${d[ 0 ]},${d[ 1 ]},${d[ 2 ]})`; x.fillRect( 0, y, 40, 1 ); }
+				fill.style.backgroundImage = `url(${c.toDataURL()})`;
+
+			} catch ( e ) { fill.style.backgroundImage = `url("${img.currentSrc || img.src}")`; }
+
+		};
+		img.complete && img.naturalWidth ? set() : img.addEventListener( 'load', set );
+
+	}
+
+	// a studio picture: match the poster background to the picture's corner so its edges don't show
 	const edge = () => { try {
 
 		const c = document.createElement( 'canvas' ); c.width = c.height = 1; const x = c.getContext( '2d' );
 		x.drawImage( img, 0, 0, 1, 1, 0, 0, 1, 1 ); const d = x.getImageData( 0, 0, 1, 1 ).data; el.style.background = `rgb(${d[ 0 ]},${d[ 1 ]},${d[ 2 ]})`;
 
 	} catch ( e ) { /* cross-origin picture: keep the default */ } };
-	if ( img ) img.complete && img.naturalWidth ? edge() : img.addEventListener( 'load', edge, { once: true } );
+	if ( img && ! el.classList.contains( 'photo' ) ) img.complete && img.naturalWidth ? edge() : img.addEventListener( 'load', edge, { once: true } );
 
 	let started = false, done = false;
 	const ui = {
