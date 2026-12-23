@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transtak 3500N 6 Bin Stacking Trailer – 3D</title>
-<link rel="stylesheet" href="../../shared/ui.css?v=20261223">
+<link rel="stylesheet" href="../../shared/ui.css?v=20261223b">
 <style>
 /* ground, sky, lighting, shadow and the 3/4 start: shared/environment.js; fonts, buttons and poster: shared/ui.css */
 *{box-sizing:border-box;min-width:0}
@@ -53,10 +53,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 @media (max-width:620px){.sl span{display:none}.pre button{padding:0 9px;font-size:13px}.note{display:none}.row2{flex-direction:column;gap:0}}
 @media (max-height:420px){.read,.head{display:none}.fcard{top:44px;max-height:calc(100% - 180px)}.fcard p{font-size:13px}}
 @media (max-width:380px){.row1 .sl{display:none}.pre{flex:1}.pre button{flex:1}}
+@media(max-width:600px){.embedded .head h1{display:none}}
+.spot,.pin{touch-action:pan-y}
 </style>
 </head>
 <body>
-<div class="tt-poster" id="poster"><img src="poster.webp" alt="Transtak 3500N bin trailer"></div>
+<div class="tt-poster photo" id="poster"><picture><source media="(max-width:600px)" srcset="poster-tall.webp?v=20261223b"><img src="poster-wide.webp?v=20261223b" alt="Transtak 3500N bin trailer"></picture></div>
 
 <div class="stage" id="stage">
   <canvas id="c" tabindex="0" aria-label="3D model of the Transtak 3500N bin trailer. Drag to rotate, pinch or scroll to zoom."></canvas>
@@ -97,7 +99,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-import {createPoster} from '../../shared/ui.js?v=20261223';
+import {createPoster} from '../../shared/ui.js?v=20261223b';
 {
 const Q=new URLSearchParams(location.search);
 createPoster(boot);   // poster until the tap (or ?autoload), then the loading screen
@@ -106,7 +108,7 @@ async function boot(ui){
 const THREE=await import('three');
 const [{OrbitControls},{GLTFLoader},{MeshoptDecoder},{createEnvironment}]=await Promise.all([
   import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/GLTFLoader.js'),
-  import('three/addons/libs/meshopt_decoder.module.js'),import('../../shared/environment.js?v=20261223')]);
+  import('three/addons/libs/meshopt_decoder.module.js'),import('../../shared/environment.js?v=20261223b')]);
 // light mode everywhere, as the other Transtak viewers (baked shadow, lower pixel ratio on phones); ?hq adds the ambient-occlusion pass and real shadows
 const phone=matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<820;
 const HQ=Q.has('hq');
@@ -171,6 +173,10 @@ R.setPixelRatio(Math.min(devicePixelRatio,phone?1.5:2));
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(30,1,0.05,2500);
 const ctl=new OrbitControls(cam,cv);
+// touch screens: a sideways swipe spins the trailer, an up/down swipe scrolls the web page as normal, two fingers zoom
+if(matchMedia('(pointer:coarse)').matches) cv.style.touchAction='pan-y';
+// inside the website's iframe the product page already shows the name, so phones drop the title and gain height
+try{if(window.self!==window.top)document.documentElement.classList.add('embedded')}catch(e){document.documentElement.classList.add('embedded')}
 ctl.enableDamping=true; ctl.minDistance=1.6; ctl.maxDistance=40; ctl.maxPolarAngle=Math.PI*0.495; ctl.autoRotateSpeed=1.1;
 const centre=new THREE.Vector3(1.75,0.15,0); ctl.target.copy(centre);
 let dirty=true; const kick=()=>{dirty=true};
