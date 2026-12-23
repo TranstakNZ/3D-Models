@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>4000LT 8 Bin Trailer – 3D</title>
-<link rel="stylesheet" href="../../shared/ui.css?v=20261223">
+<link rel="stylesheet" href="../../shared/ui.css?v=20261223b">
 <style>
 /* VOICE: confident farm-machinery product page, plain-spoken.
    IDEA: a showroom turntable — the trailer fills the screen, controls sit like a dash panel.
@@ -17,6 +17,8 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow:hidden}
 body:not(.ready) .views,body:not(.ready) .dash,body:not(.ready) #spots,body:not(.ready) .head{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.embedded .head h1{display:none}.embedded .views{top:8px}}
+.spot,.pin{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -42,7 +44,7 @@ body:not(.ready) .views,body:not(.ready) .dash,body:not(.ready) #spots,body:not(
 .fnav span{flex:1;text-align:center}
 .fcard button:focus-visible{outline:3px solid var(--acc)}
 </style>
-<div class="tt-poster" id="poster"><img src="poster.webp" alt="Transtak 4000LT 8 Bin Trailer"></div>
+<div class="tt-poster photo" id="poster"><picture><source media="(max-width:600px)" srcset="poster-tall.webp?v=20261223b"><img src="poster-wide.webp?v=20261223b" alt="Transtak 4000LT 8 Bin Trailer"></picture></div>
 <div class="stage">
   <canvas id="c" tabindex="0" aria-label="3D model of the 4000LT 8 bin trailer. Drag to rotate, scroll or pinch to zoom."></canvas>
   <div class="head"><h1>4000LT 8 Bin Trailer</h1><p>Drag to spin · scroll or pinch to zoom</p></div>
@@ -92,14 +94,14 @@ body:not(.ready) .views,body:not(.ready) .dash,body:not(.ready) #spots,body:not(
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-import {createPoster} from '../../shared/ui.js?v=20261223';
+import {createPoster} from '../../shared/ui.js?v=20261223b';
 const QS=new URLSearchParams(location.search);
 // poster until the tap (or ?autoload), then the loading screen
 const ui=await new Promise(res=>createPoster(u=>res(u)));
 const A='three/addons/';
 const [THREE,{GLTFLoader},{OrbitControls},{MeshoptDecoder},{EffectComposer},{RenderPass},{GTAOPass},{OutputPass},{createEnvironment}]=await Promise.all([
   import('three'),import(A+'loaders/GLTFLoader.js'),import(A+'controls/OrbitControls.js'),import(A+'libs/meshopt_decoder.module.js'),
-  import(A+'postprocessing/EffectComposer.js'),import(A+'postprocessing/RenderPass.js'),import(A+'postprocessing/GTAOPass.js'),import(A+'postprocessing/OutputPass.js'),import('../../shared/environment.js?v=20261223')]).catch(e=>{ui.fail();throw e});
+  import(A+'postprocessing/EffectComposer.js'),import(A+'postprocessing/RenderPass.js'),import(A+'postprocessing/GTAOPass.js'),import(A+'postprocessing/OutputPass.js'),import('../../shared/environment.js?v=20261223b')]).catch(e=>{ui.fail();throw e});
 // light mode everywhere, as the other Transtak viewers: baked soft shadow, no AO; pixel ratio 1.5 on phones. ?hq adds AO and real shadows.
 const LITE=!QS.has('hq');
 const PHONE=matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<820;
@@ -148,6 +150,10 @@ R.setPixelRatio(Math.min(devicePixelRatio,PHONE?1.5:2));
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(30,1,0.05,2500);
 const ctl=new OrbitControls(cam,cv);
+// touch screens: a sideways swipe spins the trailer, an up/down swipe scrolls the web page as normal, two fingers zoom
+if(matchMedia('(pointer:coarse)').matches) cv.style.touchAction='pan-y';
+// inside the website's iframe the product page already shows the name, so phones drop the title and gain height
+try{if(window.self!==window.top)document.documentElement.classList.add('embedded')}catch(e){document.documentElement.classList.add('embedded')}
 ctl.enableDamping=true; ctl.addEventListener('change',()=>{dirty=true}); ctl.minDistance=2.2; ctl.maxDistance=45; ctl.maxPolarAngle=Math.PI*0.495; ctl.autoRotateSpeed=1.1;
 const centre=new THREE.Vector3((XMIN+XMAX)/2,0.4,0); ctl.target.copy(centre);
 const K=(XMAX-XMIN)/5.6;
